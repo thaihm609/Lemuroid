@@ -22,6 +22,7 @@ include(
 project(":bundled-cores").projectDir = File("lemuroid-cores/bundled-cores")
 
 fun usePlayDynamicFeatures(): Boolean {
+    if (providers.gradleProperty("lemuroid.playDynamicFeatures").orNull == "false") return false
     val task = gradle.startParameter.taskRequests.toString()
     return task.contains("Play") && task.contains("Dynamic")
 }

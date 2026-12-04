@@ -12,7 +12,9 @@ android {
     defaultConfig {
         versionCode = 252
         versionName = "1.17.0" // Always remember to update Cores Tag!
-        applicationId = "com.swordfish.lemuroid"
+        applicationId = (project.findProperty("lemuroid.applicationId") as String?)
+            ?.takeIf { it.isNotBlank() }
+            ?: "com.swordfish.lemuroid"
     }
     flavorDimensions += listOf("opensource", "cores")
 
@@ -211,6 +213,7 @@ dependencies {
 }
 
 fun usePlayDynamicFeatures(): Boolean {
+    if (project.findProperty("lemuroid.playDynamicFeatures") == "false") return false
     val task = gradle.startParameter.taskRequests.toString()
     return task.contains("Play") && task.contains("Dynamic")
 }

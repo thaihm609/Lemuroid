@@ -32,10 +32,20 @@ class CoreUpdaterImpl(
 ) : CoreUpdater {
     private val api = retrofit.create(CoreUpdater.CoreManagerApi::class.java)
 
+    private val githubCoreDownloader = GithubCoreDownloader(directoriesManager, api)
+
     override suspend fun downloadCores(
         context: Context,
         coreIDs: List<CoreID>,
     ) {
+        if (!GithubCoreDownloader.isInstalledFromPlayStore(context)) {
+            // Sideloaded APK (e.g. Android TV): Play Feature Delivery is not available.
+            log("App not installed from Google Play. Downloading cores from GitHub.")
+            installAssets(context, coreIDs)
+            coreIDs.forEach { githubCoreDownloader.retrieveCore(context, it) }
+            return
+        }
+
         val installManager = SplitInstallManagerFactory.create(context)
         val installSession = installCores(installManager, coreIDs, context)
 
