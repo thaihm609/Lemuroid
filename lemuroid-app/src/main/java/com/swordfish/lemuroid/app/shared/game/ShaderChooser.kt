@@ -19,8 +19,9 @@ object ShaderChooser {
         Timber.i(
             "Choosing shader for this config: screenFilter= $screenFilter hdMode=$hdMode hdModeQuality=$requestedHdModeQuality",
         )
+        val isLowEndGpu = context.getGLSLVersion() < 3
         val hdModeQuality =
-            if (context.getGLSLVersion() >= 3) {
+            if (!isLowEndGpu) {
                 requestedHdModeQuality
             } else {
                 HDModeQuality.LOW
@@ -33,7 +34,9 @@ object ShaderChooser {
                     "lcd" -> ShaderConfig.LCD
                     "smooth" -> ShaderConfig.Default
                     "sharp" -> ShaderConfig.Sharp
-                    else -> getDefaultShaderForSystem(system)
+                    // OpenGL ES 2 only GPUs (e.g. Mali-450 in Xiaomi Mi Box / Amlogic S905X) cannot run
+                    // the LCD/CRT effects at 1080p 60 fps and drop frames. Use the cheap sharp filter.
+                    else -> if (isLowEndGpu) ShaderConfig.Sharp else getDefaultShaderForSystem(system)
                 }
         }
     }
