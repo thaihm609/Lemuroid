@@ -4,8 +4,10 @@ Bản fork này có 2 bản build:
 
 | Bản | Lệnh build | Đồng bộ | Cần Google Play Services? |
 |---|---|---|---|
-| **play** | `assemblePlayDynamicDebug` | Google Drive | Có |
+| **play** | `assemblePlayDynamicDebug` | Google Drive **và** OneDrive | Có (cho Google Drive) |
 | **free** | `assembleFreeDynamicDebug` | OneDrive | Không |
+
+Ở bản play, mục **Cấu hình Google Drive / OneDrive** mở ra một danh sách để chọn liên kết hoặc huỷ liên kết từng dịch vụ. Nếu liên kết cả hai, mỗi lần đồng bộ app sẽ chạy lần lượt Google Drive rồi OneDrive. Phần OneDrive dùng chung module `lemuroid-app-ext-onedrive` cho cả hai bản.
 
 Cả hai bản đều tải core từ GitHub khi cài thẳng file APK (sideload), nên chạy được trên Android TV.
 

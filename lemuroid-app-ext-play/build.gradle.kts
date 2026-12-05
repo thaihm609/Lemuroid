@@ -14,6 +14,7 @@ android {
 dependencies {
     implementation(project(":retrograde-util"))
     implementation(project(":retrograde-app-shared"))
+    implementation(project(":lemuroid-app-ext-onedrive"))
 
     implementation(deps.libs.retrofit)
     implementation(deps.libs.play.featureDelivery)

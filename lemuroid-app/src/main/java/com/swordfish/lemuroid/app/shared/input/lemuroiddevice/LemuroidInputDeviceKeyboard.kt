@@ -30,6 +30,9 @@ class LemuroidInputDeviceKeyboard(private val device: InputDevice) : LemuroidInp
     }
 
     companion object {
+        // Only the letters are required. Some TV boxes ship a modified Generic.kl: on Xiaomi
+        // Mi Box the Enter key (scan code 28) is mapped to DPAD_CENTER, so the device does not
+        // report KEYCODE_ENTER at all and a perfectly working keyboard was rejected.
         private val MINIMAL_SUPPORTED_KEYS =
             inputKeysOf(
                 KeyEvent.KEYCODE_Q,
@@ -58,9 +61,6 @@ class LemuroidInputDeviceKeyboard(private val device: InputDevice) : LemuroidInp
                 KeyEvent.KEYCODE_B,
                 KeyEvent.KEYCODE_N,
                 KeyEvent.KEYCODE_M,
-                KeyEvent.KEYCODE_ENTER,
-                KeyEvent.KEYCODE_SHIFT_LEFT,
-                KeyEvent.KEYCODE_ESCAPE,
             )
 
         private val DEFAULT_BINDINGS =
@@ -82,6 +82,8 @@ class LemuroidInputDeviceKeyboard(private val device: InputDevice) : LemuroidInp
                 KeyEvent.KEYCODE_U to KeyEvent.KEYCODE_BUTTON_R1,
                 KeyEvent.KEYCODE_O to KeyEvent.KEYCODE_BUTTON_R2,
                 KeyEvent.KEYCODE_ENTER to KeyEvent.KEYCODE_BUTTON_START,
+                // Enter key on devices that map it to DPAD_CENTER (Xiaomi Mi Box).
+                KeyEvent.KEYCODE_DPAD_CENTER to KeyEvent.KEYCODE_BUTTON_START,
                 KeyEvent.KEYCODE_SHIFT_LEFT to KeyEvent.KEYCODE_BUTTON_SELECT,
                 KeyEvent.KEYCODE_ESCAPE to KeyEvent.KEYCODE_BUTTON_MODE,
             )

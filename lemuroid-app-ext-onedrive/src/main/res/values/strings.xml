@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onedrive_missing_client_id">OneDrive is not configured in this build (missing lemuroid.onedriveClientId).</string>
+    <string name="onedrive_missing_client_id_short">Not available in this build</string>
+    <string name="onedrive_sign_in_title">Sign in to OneDrive</string>
+    <string name="onedrive_connecting">Connecting to Microsoft…</string>
+    <string name="onedrive_sign_in_step_open">1. On your phone or computer, open:\n%1$s</string>
+    <string name="onedrive_sign_in_step_code">2. Enter this code and sign in with your Microsoft account:</string>
+    <string name="onedrive_waiting">Waiting for confirmation…</string>
+    <string name="onedrive_open_browser">Open browser</string>
+    <string name="onedrive_sign_in_success">Logged in to OneDrive as %s</string>
+    <string name="onedrive_sign_in_failed">OneDrive sign in failed: %s</string>
+    <string name="onedrive_sign_in_expired">The code has expired. Please try again.</string>
+    <string name="onedrive_sign_out_title">OneDrive</string>
+    <string name="onedrive_sign_out_message">Linked to %s. Do you want to unlink OneDrive? Files already on OneDrive are kept.</string>
+    <string name="onedrive_sign_out_confirm">Unlink</string>
+    <string name="onedrive_sign_out_success">Logged out from OneDrive</string>
+    <string name="onedrive_connected_summary">Linked to %s</string>
+    <string name="onedrive_connected_none_summary">Not configured</string>
+    <string name="onedrive_last_sync_completed">Last sync: %s</string>
+</resources>

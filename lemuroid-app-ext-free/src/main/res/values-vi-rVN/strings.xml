@@ -4,23 +4,4 @@
     <string name="installing_core_notification_title">Đang cập nhật lõi</string>
     <string name="installing_core_notification_message">Việc này có thể mất một vài phút</string>
     <string name="game_loader_error_load_core">Lõi libretro không tải được. Hãy đảm bảo thiết bị của bạn được kết nối internet và thử quét lại thư viện. Nếu vấn đề này vẫn tiếp diễn, có thể lõi này không được hỗ trợ trên thiết bị của bạn.</string>
-
-    <!-- Đồng bộ OneDrive -->
-    <string name="onedrive_missing_client_id">Bản build này chưa cấu hình OneDrive (thiếu lemuroid.onedriveClientId).</string>
-    <string name="onedrive_sign_in_title">Đăng nhập OneDrive</string>
-    <string name="onedrive_connecting">Đang kết nối tới Microsoft…</string>
-    <string name="onedrive_sign_in_step_open">1. Trên điện thoại hoặc máy tính, mở:\n%1$s</string>
-    <string name="onedrive_sign_in_step_code">2. Nhập mã sau và đăng nhập tài khoản Microsoft:</string>
-    <string name="onedrive_waiting">Đang chờ xác nhận…</string>
-    <string name="onedrive_open_browser">Mở trình duyệt</string>
-    <string name="onedrive_sign_in_success">Đã đăng nhập OneDrive: %s</string>
-    <string name="onedrive_sign_in_failed">Đăng nhập OneDrive thất bại: %s</string>
-    <string name="onedrive_sign_in_expired">Mã đã hết hạn. Vui lòng thử lại.</string>
-    <string name="onedrive_sign_out_title">OneDrive</string>
-    <string name="onedrive_sign_out_message">Đang liên kết với %s. Bạn muốn huỷ liên kết OneDrive? Các tệp đã có trên OneDrive vẫn được giữ lại.</string>
-    <string name="onedrive_sign_out_confirm">Huỷ liên kết</string>
-    <string name="onedrive_sign_out_success">Đã đăng xuất OneDrive</string>
-    <string name="onedrive_connected_summary">Đã liên kết với %s</string>
-    <string name="onedrive_connected_none_summary">Chưa cấu hình</string>
-    <string name="onedrive_last_sync_completed">Lần đồng bộ cuối: %s</string>
 </resources>

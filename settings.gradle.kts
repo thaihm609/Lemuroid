@@ -15,6 +15,7 @@ include(
     ":lemuroid-metadata-libretro-db",
     ":lemuroid-app-ext-free",
     ":lemuroid-app-ext-play",
+    ":lemuroid-app-ext-onedrive",
     ":bundled-cores",
     ":baselineprofile"
 )
