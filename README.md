@@ -1,61 +1,76 @@
-# Lemuroid
+# LemuroidiOS
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-     alt="Get it on F-Droid"
-     height="80">](https://f-droid.org/packages/com.swordfish.lemuroid/)
-[<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png"
-     alt="Get it on Google Play"
-     height="80">](https://play.google.com/store/apps/details?id=com.swordfish.lemuroid)
+Trình giả lập game cổ điển cho iPhone/iPad, cài qua **SideStore**. Dựa trên ý tưởng của
+[Lemuroid](https://github.com/Swordfish90/Lemuroid) (GPLv3) và dùng **cùng core libretro** với bản Android,
+nên file save `.srm` dùng chung được giữa hai bên.
 
-## Description
+## Hệ máy hỗ trợ
 
-Lemuroid is an open-source emulation project for Android based on Libretro. Its main goal is ease of use, good Android integration and a great user experience.
-
-It originated from a rib of [Retrograde](https://github.com/retrograde/retrograde-android), but graduated to a standalone project integrating [LibretroDroid](https://github.com/Swordfish90/LibretroDroid).
-
-|Screen 1|Screen 2|Screen 3|
+| Hệ máy | Đuôi file | Core |
 |---|---|---|
-|![Screen1](https://github.com/Swordfish90/Lemuroid/blob/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg)|![Screen2](https://github.com/Swordfish90/Lemuroid/blob/master/fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg)|![Screen3](https://github.com/Swordfish90/Lemuroid/blob/master/fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg)|
+| NES | .nes | fceumm |
+| SNES | .sfc .smc | snes9x |
+| Game Boy / Game Boy Color | .gb .gbc | gambatte |
+| Game Boy Advance | .gba | mgba |
+| Sega Genesis / Mega Drive | .md .gen .smd .bin | genesis_plus_gx |
+| Sega Master System / Game Gear | .sms .gg | genesis_plus_gx |
 
-### Supported Systems:
-- Atari 2600 (A26) ([stella](https://docs.libretro.com/library/stella/))
-- Atari 7800 (A78) ([prosystem](https://docs.libretro.com/library/prosystem/))
-- Atari Lynx (Lynx) ([handy](https://docs.libretro.com/library/handy/))
-- Nintendo (NES) ([fceumm](https://docs.libretro.com/library/fceumm/))
-- Super Nintendo (SNES) ([snes9x](https://docs.libretro.com/library/snes9x/))
-- Game Boy (GB) ([gambatte](https://docs.libretro.com/library/gambatte/))
-- Game Boy Color (GBC) ([gambatte](https://docs.libretro.com/library/gambatte/))
-- Game Boy Advance (GBA) ([mgba](https://docs.libretro.com/library/mgba/))
-- Sega Genesis (aka Megadrive) ([genesis_plus_gx](https://docs.libretro.com/library/genesis_plus_gx/))
-- Sega CD (aka Mega CD) ([genesis_plus_gx](https://docs.libretro.com/library/genesis_plus_gx/))
-- Sega Master System (SMS) ([genesis_plus_gx](https://docs.libretro.com/library/genesis_plus_gx/))
-- Sega Game Gear (GG) ([genesis_plus_gx](https://docs.libretro.com/library/genesis_plus_gx/))
-- Nintendo 64 (N64) ([mupen64plus](https://docs.libretro.com/library/mupen64plus/))
-- PlayStation (PSX) ([PCSX-ReARMed](https://docs.libretro.com/library/pcsx_rearmed/))
-- PlayStation Portable (PSP) ([ppsspp](https://docs.libretro.com/library/ppsspp/))
-- FinalBurn Neo (Arcade) ([fbneo](https://github.com/libretro/FBNeo/))
-- Nintendo DS (NDS) ([desmume](https://docs.libretro.com/library/desmume/)/[MelonDS](https://docs.libretro.com/library/melonds/))
-- NEC PC Engine (PCE) ([beetle_pce_fast](https://docs.libretro.com/library/beetle_pce_fast/))
-- Neo Geo Pocket (NGP) ([mednafen_ngp](https://docs.libretro.com/library/beetle_neopop/))
-- Neo Geo Pocket Color (NGC) ([mednafen_ngp](https://docs.libretro.com/library/beetle_neopop/))
-- WonderSwan (WS) ([beetle_cygne](https://docs.libretro.com/library/beetle_cygne/))
-- WonderSwan Color (WSC) ([beetle_cygne](https://docs.libretro.com/library/beetle_cygne/))
-- Nintendo 3DS (3DS) ([citra](https://docs.libretro.com/library/citra/))
+## Build (không cần máy Mac)
 
-### Features:
-- Android TV support
-- Automatically save and restore game states.
-- ROMs scanning and indexing
-- Optimized touch controls
-- Quick save/load
-- Support for Zipped ROMs
-- Display simulation (LCD/CRT)
-- Gamepad support
-- Local multiplayer
-- Tilt input
-- Customizable touch controls (size and position)
-- Cloud save sync
-- HD mode
+Mỗi lần push lên GitHub, workflow **Build iOS IPA (SideStore)** sẽ:
+1. Tải các core iOS chính thức từ buildbot libretro.
+2. Build app (chưa ký).
+3. Xuất `LemuroidiOS.ipa` vào mục **Releases** (tải thẳng trên iPhone) và vào Artifacts.
 
-### Languages:
-You can help translate Lemuroid in your native language by going here: https://crowdin.com/project/lemuroid
+## Cài lên iPhone
+
+1. Trên iPhone mở trang **Releases** của repo bằng Safari, tải `LemuroidiOS.ipa`.
+2. Mở SideStore → **My Apps** → nút **+** → chọn file `.ipa` vừa tải.
+
+## Thêm game và save
+
+- **+ → Liên kết thư mục game**: chọn một thư mục bất kỳ trong app Tệp, game trong đó (kể cả thư mục con) được
+  mở tại chỗ, không cần chép. Dùng được cả khi chạy trong LiveContainer.
+- **+ → Chép file game / save vào app**: chép file game hoặc file save (`.srm`, `.sav`) vào thư mục của app.
+- Đọc được game nén `.zip` (lấy file game đầu tiên trong zip). Save vẫn đặt theo tên file zip, giống Android.
+- Hoặc dùng app **Tệp**: *Trên iPhone → Lemuroid* có các thư mục `roms`, `saves`, `states`.
+- Save dùng tên giống Lemuroid Android: `saves/<tên file game>.srm`. Muốn chơi tiếp save từ Android:
+  mở thư mục OneDrive `Apps/<tên app>/saves` trong app Tệp và chép file `.srm` vào `saves`.
+
+## Đồng bộ save (OneDrive / Google Drive)
+
+Đồng bộ thư mục `saves` với **cùng tài khoản và cùng thư mục** mà Lemuroid Android dùng. Đăng nhập bằng mã
+(giống trên Android TV): app hiện mã → mở trang đăng nhập → dán mã.
+
+Bản build cần mã ứng dụng, đặt ở repo iOS: **Settings → Secrets and variables → Actions → New repository secret**.
+Thiếu secret nào thì dịch vụ đó chỉ bị ẩn, app vẫn build bình thường.
+
+| Secret | Lấy ở đâu |
+|---|---|
+| `ONEDRIVE_CLIENT_ID` | Giống hệt secret cùng tên ở repo Lemuroid Android (Azure → App registrations → Application (client) ID). |
+| `GOOGLE_CLIENT_ID` | Google Cloud Console, **cùng project** với bản Android → Google Auth Platform → Clients → Create client → loại **iOS**, Bundle ID `com.sun.lemuroid.ios`. Đăng nhập bằng trang web ngay trong app. |
+| `GOOGLE_CLIENT_SECRET` | **Để trống / không tạo** khi dùng client iOS. (Chỉ cần nếu dùng client TV, nhưng Google hay báo lỗi `invalid device flow scope` với cách đó.) |
+
+Lưu ý Google: phải tạo trong cùng project thì mới thấy được save của bản Android. Nếu màn hình đồng ý OAuth đang ở
+chế độ *Testing*, Google bắt đăng nhập lại sau mỗi 7 ngày; chuyển sang *In production* để hết bị hỏi lại.
+
+Trong app: ⚙ Cài đặt → Đồng bộ save:
+- **Tự đồng bộ**: chạy khi mở app và khi thoát game, bản sửa sau cùng được giữ.
+- **Đồng bộ, giữ bản trên máy này** / **giữ bản trên đám mây**: dùng khi hai máy bị lệch dữ liệu.
+
+Chỉ đồng bộ file save trong game (`.srm`). Lưu nhanh (save state) chỉ nằm trên máy vì không tương thích giữa các
+phiên bản core.
+
+## Điều khiển
+
+- Nút ảo trên màn hình (tự ẩn khi kết nối tay cầm hoặc bàn phím Bluetooth; bật lại trong menu).
+- Tay cầm MFi / Xbox / PlayStation và bàn phím: đổi phím trong ⚙ Cài đặt → Map phím.
+- Phím tắt 1 nút: mở menu (Esc), bật/tắt tăng tốc (Tab), lưu nhanh ô 1 (F5), tải nhanh ô 1 (F8). Trên tay cầm:
+  bấm cần trái = menu, bấm cần phải = tăng tốc.
+- Bàn phím mặc định: mũi tên = D-pad, X = A, Z = B, S = X, A = Y, Q = L, W = R, Enter = Start, Space = Select.
+- Menu (nút ☰): lưu nhanh / tải nhanh (4 ô, có ảnh chụp), tăng tốc, tuỳ chỉnh core, ẩn/hiện nút ảo,
+  hình mịn/sắc nét, khởi động lại, thoát.
+
+## Giấy phép
+
+GPLv3 (xem `COPYING`). Các core libretro thuộc giấy phép của từng dự án.
