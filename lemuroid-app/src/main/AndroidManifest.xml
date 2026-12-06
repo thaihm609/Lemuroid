@@ -19,6 +19,18 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <!-- Only used to export game saves to the public Download folder on Android 10 and older. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+
+    <queries>
+        <!-- Lets the save import screen find an installed file picker / file manager. -->
+        <intent>
+            <action android:name="android.intent.action.GET_CONTENT" />
+            <data android:mimeType="*/*" />
+        </intent>
+    </queries>
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -142,6 +154,10 @@
             android:name=".app.tv.input.TVGamePadShortcutBindingActivity"
             android:process=":game"
             android:theme="@style/LemuroidLeanbackPreferencesTheme" />
+
+        <activity
+            android:name=".app.shared.savetransfer.SaveTransferActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <activity
             android:name=".app.shared.gamecrash.GameCrashActivity"

@@ -1,8 +1,12 @@
 package com.swordfish.lemuroid.app.shared.game
 
 import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -89,8 +93,30 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     private val startGameTime = System.currentTimeMillis()
     private var finishTriggered = false
 
+    // True for a stray instance created only to bring an already running game back to front.
+    protected var resumeOnlyInstance = false
+        private set
+
+    private var quitReceiverRegistered = false
+
+    private val quitReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                context: Context?,
+                intent: Intent?,
+            ) {
+                onQuitRequestedByAnotherScreen()
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_RESUME_ONLY, false)) {
+            // The running game lives in another instance: never start a second emulator here.
+            resumeOnlyInstance = true
+            finish()
+            return
+        }
         setUpExceptionsHandler()
         GameService.startService(applicationContext, intent)
         game = intent.getSerializableExtra(EXTRA_GAME) as Game
@@ -147,6 +173,45 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         )
 
         initialiseFlows()
+
+        RunningGameRegistry.markRunning(
+            applicationContext,
+            game.id,
+            game.customName?.takeIf { it.isNotBlank() } ?: game.title,
+            intent.getBooleanExtra(EXTRA_LEANBACK, false),
+        )
+        registerQuitReceiver()
+    }
+
+    private fun registerQuitReceiver() {
+        val filter = IntentFilter(quitAction(applicationContext))
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(quitReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(quitReceiver, filter)
+            }
+            quitReceiverRegistered = true
+        }.onFailure { Timber.e(it, "Unable to register quit receiver") }
+    }
+
+    private fun unregisterQuitReceiver() {
+        if (!quitReceiverRegistered) return
+        runCatching { unregisterReceiver(quitReceiver) }
+        quitReceiverRegistered = false
+    }
+
+    /** Another screen asked to close this game (to start a different one). Save and quit. */
+    private fun onQuitRequestedByAnotherScreen() {
+        if (finishTriggered || isFinishing) return
+        Timber.i("Quit requested by another screen")
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            baseGameScreenViewModel.requestFinish()
+        } else {
+            // In background the save was already scheduled in onStop and the process only exits
+            // after it completes, so we can finish right away.
+            performSuccessfulActivityFinish()
+        }
     }
 
     @Composable
@@ -341,17 +406,20 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     open fun onFinishTriggered() {
         finishTriggered = true
+        RunningGameRegistry.clear(applicationContext)
     }
 
     override fun onStop() {
-        if (!finishTriggered && !isFinishing && !isChangingConfigurations) {
+        if (!resumeOnlyInstance && !finishTriggered && !isFinishing && !isChangingConfigurations) {
             baseGameScreenViewModel.requestBackgroundSave()
         }
         super.onStop()
     }
 
     override fun onDestroy() {
-        if (!isChangingConfigurations) {
+        if (!resumeOnlyInstance && !isChangingConfigurations) {
+            unregisterQuitReceiver()
+            RunningGameRegistry.clear(applicationContext)
             GameService.requestTermination()
         }
         super.onDestroy()
@@ -432,6 +500,16 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
         const val RESULT_ERROR = Activity.RESULT_FIRST_USER + 2
         const val RESULT_UNEXPECTED_ERROR = Activity.RESULT_FIRST_USER + 3
+
+        const val EXTRA_RESUME_ONLY = "EXTRA_RESUME_ONLY"
+        private const val ACTION_QUIT_RUNNING_GAME_SUFFIX = ".ACTION_QUIT_RUNNING_GAME"
+
+        private fun quitAction(context: Context) = context.packageName + ACTION_QUIT_RUNNING_GAME_SUFFIX
+
+        /** Asks the game running in the ":game" process to save and close itself. */
+        fun requestQuitRunningGame(context: Context) {
+            context.sendBroadcast(Intent(quitAction(context)).setPackage(context.packageName))
+        }
 
         fun launchGame(
             activity: Activity,

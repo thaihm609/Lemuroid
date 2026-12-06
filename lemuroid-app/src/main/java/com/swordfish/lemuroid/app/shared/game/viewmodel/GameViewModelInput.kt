@@ -64,6 +64,11 @@ class GameViewModelInput(
     private val keyEventsFlow: MutableSharedFlow<KeyEvent?> = MutableSharedFlow()
     private val motionEventsFlow: MutableSharedFlow<MotionEvent> = MutableSharedFlow()
 
+    // Keys used by shortcuts. They must reach the shortcut logic even when they are not game buttons
+    // (e.g. a keyboard key bound alone to quick save).
+    @Volatile
+    private var shortcutKeyCodes: Set<Int> = emptySet()
+
     fun getAllTiltConfigurations(): List<TiltConfiguration> {
         return controllerConfigsState.value[0]
             ?.tiltConfigurations
@@ -180,7 +185,8 @@ class GameViewModelInput(
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        if (InputKey(keyCode) in event.device.getInputClass().getInputKeys()) {
+        val isGameKey = InputKey(keyCode) in event.device.getInputClass().getInputKeys()
+        if (isGameKey || keyCode in shortcutKeyCodes) {
             scope.launch {
                 keyEventsFlow.emit(event)
             }
@@ -263,6 +269,7 @@ class GameViewModelInput(
         inputDeviceManager.getGameShortcutsObservable()
             .distinctUntilChanged()
             .safeCollect { allShortcuts ->
+                shortcutKeyCodes = allShortcuts.values.flatten().flatMap { it.keys }.toSet()
                 allShortcuts.values
                     .firstNotNullOfOrNull { shortcuts ->
                         shortcuts.firstOrNull { it.type == GameShortcutType.MENU }
@@ -317,8 +324,19 @@ class GameViewModelInput(
                         pressedKeys.remove(keyCode)
                     }
 
-                    shortcuts[device]?.forEach { shortcut ->
-                        if (shortcut.keys.isNotEmpty() && pressedKeys.containsAll(shortcut.keys)) {
+                    val deviceShortcuts = shortcuts[device].orEmpty()
+
+                    // Single key shortcuts: the game never saw the key press, so hide the release too.
+                    if (action == KeyEvent.ACTION_UP && deviceShortcuts.any { it.keys == setOf(keyCode) }) {
+                        return@safeCollect
+                    }
+
+                    deviceShortcuts.forEach { shortcut ->
+                        val triggered =
+                            action == KeyEvent.ACTION_DOWN &&
+                                keyCode in shortcut.keys &&
+                                pressedKeys.containsAll(shortcut.keys)
+                        if (shortcut.keys.isNotEmpty() && triggered) {
                             when (shortcut.type) {
                                 GameShortcutType.MENU -> sideEffects.showMenu(tilt, this)
                                 GameShortcutType.QUICK_LOAD -> sideEffects.loadQuickSave()

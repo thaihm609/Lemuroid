@@ -3,6 +3,7 @@ package com.swordfish.lemuroid.ext.onedrive
 import android.app.Activity
 import android.content.Context
 import com.swordfish.lemuroid.lib.library.CoreID
+import com.swordfish.lemuroid.lib.savesync.SaveSyncDirection
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import timber.log.Timber
 import java.io.File
@@ -17,7 +18,8 @@ import java.util.concurrent.Executors
  *   states/...          <-> DirectoriesManager.getStatesDirectory()
  *   state-previews/...  <-> DirectoriesManager.getStatesPreviewDirectory()
  *
- * Conflict policy: the most recently modified copy wins. Files whose content is identical
+ * Conflict policy: by default the most recently modified copy wins; a manual sync can instead
+ * force the device copy or the cloud copy (see SaveSyncDirection). Files whose content is identical
  * (same QuickXorHash) are never transferred again.
  */
 class OneDriveSync(
@@ -46,9 +48,12 @@ class OneDriveSync(
     }
 
     /** Blocking. Returns true when the sync completed without a global failure. */
-    fun sync(cores: Set<CoreID>): Boolean {
+    fun sync(
+        cores: Set<CoreID>,
+        direction: SaveSyncDirection = SaveSyncDirection.NEWEST,
+    ): Boolean {
         if (!isConfigured()) return false
-        return runCatching { performSync(cores) }
+        return runCatching { performSync(cores, direction) }
             .onFailure { Timber.e(it, "Error while performing OneDrive save sync.") }
             .isSuccess
     }
@@ -59,7 +64,10 @@ class OneDriveSync(
         val prefixes: Set<String>?,
     )
 
-    private fun performSync(cores: Set<CoreID>) {
+    private fun performSync(
+        cores: Set<CoreID>,
+        direction: SaveSyncDirection,
+    ) {
         val folders = mutableListOf(SyncedFolder(REMOTE_SAVES, directoriesManager.getSavesDirectory(), null))
         if (cores.isNotEmpty()) {
             val prefixes = cores.map { it.coreName }.toSet()
@@ -83,6 +91,7 @@ class OneDriveSync(
                             path,
                             remoteFiles[path],
                             localFiles[path],
+                            direction,
                         )
                     }
                 }
@@ -117,6 +126,7 @@ class OneDriveSync(
         path: String,
         remoteFile: OneDriveClient.RemoteFile?,
         localFile: File?,
+        direction: SaveSyncDirection,
     ) {
         when {
             remoteFile != null && localFile == null -> {
@@ -130,20 +140,20 @@ class OneDriveSync(
             remoteFile != null && localFile != null -> {
                 val localSeconds = localFile.lastModified() / 1000
                 val remoteSeconds = remoteFile.lastModifiedSeconds
-                if (localSeconds == remoteSeconds) return
+                if (direction == SaveSyncDirection.NEWEST && localSeconds == remoteSeconds) return
 
                 if (hasSameContent(remoteFile, localFile)) {
                     // Only the timestamp changed (e.g. the emulator rewrote an identical save):
                     // align the local time instead of transferring the file again.
-                    localFile.setLastModified(remoteSeconds * 1000)
+                    if (localSeconds != remoteSeconds) localFile.setLastModified(remoteSeconds * 1000)
                     return
                 }
 
-                if (localSeconds > remoteSeconds) {
-                    Timber.i("OneDrive: local newer, uploading $path")
+                if (direction.shouldUpload(localSeconds, remoteSeconds)) {
+                    Timber.i("OneDrive: uploading $path ($direction)")
                     client.upload(remoteFolder, path, localFile)
                 } else {
-                    Timber.i("OneDrive: remote newer, downloading $path")
+                    Timber.i("OneDrive: downloading $path ($direction)")
                     client.download(remoteFile, localFile)
                 }
             }

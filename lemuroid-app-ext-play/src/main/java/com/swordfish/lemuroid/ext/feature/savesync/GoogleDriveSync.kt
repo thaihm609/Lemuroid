@@ -9,6 +9,7 @@ import com.google.api.services.drive.Drive
 import com.swordfish.lemuroid.common.kotlin.calculateMd5
 import com.swordfish.lemuroid.ext.R
 import com.swordfish.lemuroid.lib.library.CoreID
+import com.swordfish.lemuroid.lib.savesync.SaveSyncDirection
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import timber.log.Timber
 import java.io.File
@@ -35,14 +36,20 @@ class GoogleDriveSync(
     }
 
     /** Blocking. Returns true when the sync completed without a global failure. */
-    fun sync(cores: Set<CoreID>): Boolean {
+    fun sync(
+        cores: Set<CoreID>,
+        direction: SaveSyncDirection = SaveSyncDirection.NEWEST,
+    ): Boolean {
         if (!isConfigured()) return false
-        return runCatching { performSaveSyncForCores(cores) }
+        return runCatching { performSaveSyncForCores(cores, direction) }
             .onFailure { Timber.e(it, "Error while performing Google Drive save sync.") }
             .isSuccess
     }
 
-    private fun performSaveSyncForCores(cores: Set<CoreID>) {
+    private fun performSaveSyncForCores(
+        cores: Set<CoreID>,
+        direction: SaveSyncDirection,
+    ) {
         val drive = DriveFactory(appContext).create() ?: return
 
         syncLocalAndRemoteFolder(
@@ -50,6 +57,7 @@ class GoogleDriveSync(
             getOrCreateAppDataFolder("saves"),
             directoriesManager.getSavesDirectory(),
             null,
+            direction,
         )
 
         if (cores.isNotEmpty()) {
@@ -58,12 +66,14 @@ class GoogleDriveSync(
                 getOrCreateAppDataFolder("states"),
                 directoriesManager.getStatesDirectory(),
                 cores.map { it.coreName }.toSet(),
+                direction,
             )
             syncLocalAndRemoteFolder(
                 drive,
                 getOrCreateAppDataFolder("state-previews"),
                 directoriesManager.getStatesPreviewDirectory(),
                 cores.map { it.coreName }.toSet(),
+                direction,
             )
         }
     }
@@ -73,13 +83,14 @@ class GoogleDriveSync(
         remoteFolderId: String,
         localFolder: File,
         prefixes: Set<String>?,
+        direction: SaveSyncDirection,
     ) {
         val remoteFiles = getRemoteFiles(drive, remoteFolderId)
         val remoteFilesMap = buildRemoteFileMap(remoteFiles)
         val localFilesMap = buildLocalFileMap(localFolder)
 
         getFilteredKeys(remoteFilesMap.keys + localFilesMap.keys, prefixes).forEach {
-            handleFileSync(drive, remoteFolderId, localFolder, remoteFilesMap[it], localFilesMap[it])
+            handleFileSync(drive, remoteFolderId, localFolder, remoteFilesMap[it], localFilesMap[it], direction)
         }
     }
 
@@ -97,6 +108,7 @@ class GoogleDriveSync(
         localParentFolder: File,
         remoteFile: com.google.api.services.drive.model.File?,
         localFile: File?,
+        direction: SaveSyncDirection,
     ) {
         Timber.i("Handling file pair: $localFile $remoteFile")
 
@@ -107,9 +119,11 @@ class GoogleDriveSync(
                 onLocalOnly(remoteParentFolderId, localFile, localParentFolder, drive)
             } else if (remoteFile != null && localFile != null) {
                 if (areFileDifferent(remoteFile, localFile)) {
-                    if (remoteFile.modifiedTime.value < localFile.lastModified()) {
+                    val local = localFile.lastModified()
+                    val remote = remoteFile.modifiedTime.value
+                    if (direction.shouldUpload(local, remote)) {
                         onLocalUpdated(localFile, drive, remoteFile)
-                    } else if (remoteFile.modifiedTime.value > localFile.lastModified()) {
+                    } else if (direction != SaveSyncDirection.NEWEST || remote > local) {
                         onRemoteUpdated(drive, remoteFile, localFile)
                     }
                 }

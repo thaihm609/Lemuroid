@@ -205,6 +205,34 @@
     <string name="game_interactor_notification_permission_required">Please enable notifications from Home to continue</string>
 
     <string name="game_process_another_game_running">Please close the current game before starting another</string>
+    <string name="game_running_title">%s is still running</string>
+    <string name="game_running_resume">Resume %s</string>
+    <string name="game_running_close_and_start">Save, close it and play %s</string>
+    <string name="game_running_saving_previous">Saving the previous game…</string>
+    <string name="settings_save_sync_push_local">Sync keeping this device\'s copy</string>
+    <string name="settings_save_sync_push_local_description">When a file differs, the copy on this device overwrites the cloud copy</string>
+    <string name="settings_save_sync_push_local_confirm">Saves on this device will overwrite the different saves in the cloud. Files that exist only in the cloud are still downloaded. Continue?</string>
+    <string name="settings_save_sync_pull_remote">Sync keeping the cloud copy</string>
+    <string name="settings_save_sync_pull_remote_description">When a file differs, the cloud copy overwrites the copy on this device</string>
+    <string name="settings_save_sync_pull_remote_confirm">Saves in the cloud will overwrite the different saves on this device. Files that exist only on this device are still uploaded. Continue?</string>
+    <string name="save_transfer_menu">Import / export save file</string>
+    <string name="save_transfer_current">Current save: %1$s</string>
+    <string name="save_transfer_no_save">This game has no save file yet</string>
+    <string name="save_transfer_export">Export save to Download/Lemuroid</string>
+    <string name="save_transfer_import_picker">Import save from a file…</string>
+    <string name="save_transfer_import_found">Import a save found on this device</string>
+    <string name="save_transfer_choose_file">Choose the save file to import</string>
+    <string name="save_transfer_nothing_found">No .srm or .sav file found. Copy the save into the Download/%1$s folder, or into the game\'s ROM folder, then try again.</string>
+    <string name="save_transfer_confirm_title">Replace the current save?</string>
+    <string name="save_transfer_confirm_message">\"%1$s\" will become the save of %2$s. The current save is kept as a .bak backup.</string>
+    <string name="save_transfer_confirm_ok">Import</string>
+    <string name="save_transfer_export_done">Save exported to:\n%1$s</string>
+    <string name="save_transfer_import_done">Save imported (%1$s). Start the game to use it.</string>
+    <string name="save_transfer_failed">Operation failed: %1$s</string>
+    <string name="save_transfer_close_game_first">Close the running game first, otherwise it would overwrite the imported save when it exits.</string>
+    <string name="save_transfer_no_picker">No app available to pick a file</string>
+    <string name="save_transfer_permission_denied">Storage permission is required</string>
+    <string name="shortcut_binding_update_description_single_or_combo">Press one button on your \"%1$s\" to use it alone, or press two different buttons one after the other to bind a combo</string>
 
     <string name="mobile_settings_help">Help</string>
     <string name="mobile_settings_support">Support</string>

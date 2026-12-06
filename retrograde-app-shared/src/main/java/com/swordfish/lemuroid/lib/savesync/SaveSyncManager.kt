@@ -20,6 +20,12 @@ abstract class SaveSyncManager {
 
     abstract suspend fun sync(cores: Set<CoreID>)
 
+    /** Sync resolving conflicts with [direction]. Implementations without support fall back to [sync]. */
+    open suspend fun sync(
+        cores: Set<CoreID>,
+        direction: SaveSyncDirection,
+    ) = sync(cores)
+
     abstract fun computeSavesSpace(): String
 
     abstract fun computeStatesSpace(core: CoreID): String

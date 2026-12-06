@@ -3,6 +3,7 @@ package com.swordfish.lemuroid.app.shared
 import android.view.ContextMenu
 import android.view.View
 import com.swordfish.lemuroid.R
+import com.swordfish.lemuroid.app.shared.savetransfer.SaveTransferActivity
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 
 class GameContextMenuListener(
@@ -34,6 +35,11 @@ class GameContextMenuListener(
                 gameInteractor.onFavoriteToggle(game, true)
                 true
             }
+        }
+
+        menu.add(R.string.save_transfer_menu).setOnMenuItemClickListener {
+            SaveTransferActivity.start(v.context, game)
+            true
         }
 
         if (gameInteractor.supportShortcuts()) {

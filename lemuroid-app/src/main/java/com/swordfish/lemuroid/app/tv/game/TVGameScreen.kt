@@ -20,16 +20,7 @@ fun TVGameScreen(viewModel: BaseGameScreenViewModel) {
     AndroidView(
         modifier = Modifier.fillMaxSize(),
         factory = {
-            viewModel.createRetroView(localContext, lifecycle).apply {
-                // Compose's AndroidViewHolder does not punch a transparent hole in the window for
-                // SurfaceViews, so the (translucent, full screen) activity window stays visible above
-                // the game. On Amlogic boxes (e.g. Xiaomi Mi Box) the hardware composer then falls back
-                // to GPU composition of two 1080p layers every frame, stealing the GPU from the emulator
-                // and dropping to ~40 fps. Placing the opaque game surface on top hides the window layer
-                // entirely, leaving a single layer that the hardware composer handles on its own.
-                // The TV game menu is a separate activity, so nothing needs to be drawn above the game.
-                setZOrderOnTop(true)
-            }
+            viewModel.createRetroView(localContext, lifecycle)
         },
     )
 

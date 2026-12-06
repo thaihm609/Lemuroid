@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.app.shared.settings
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import androidx.preference.MultiSelectListPreference
@@ -10,6 +11,7 @@ import androidx.preference.SwitchPreference
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.shared.savesync.SaveSyncWork
 import com.swordfish.lemuroid.lib.library.CoreID
+import com.swordfish.lemuroid.lib.savesync.SaveSyncDirection
 import com.swordfish.lemuroid.lib.savesync.SaveSyncManager
 
 class SaveSyncPreferences(private val saveSyncManager: SaveSyncManager) {
@@ -38,6 +40,16 @@ class SaveSyncPreferences(private val saveSyncManager: SaveSyncManager) {
 
         Preference(context).apply {
             key = keyForceSync(context)
+            preferenceScreen.addPreference(this)
+        }
+
+        Preference(context).apply {
+            key = keyPushLocal(context)
+            preferenceScreen.addPreference(this)
+        }
+
+        Preference(context).apply {
+            key = keyPullRemote(context)
             preferenceScreen.addPreference(this)
         }
 
@@ -92,6 +104,22 @@ class SaveSyncPreferences(private val saveSyncManager: SaveSyncManager) {
             isIconSpaceReserved = false
         }
 
+        preferenceScreen.findPreference<Preference>(keyPushLocal(context))?.apply {
+            title = context.getString(R.string.settings_save_sync_push_local)
+            summary = context.getString(R.string.settings_save_sync_push_local_description)
+            isEnabled = saveSyncManager.isConfigured() && !syncInProgress
+            dependency = keySyncEnabled(context)
+            isIconSpaceReserved = false
+        }
+
+        preferenceScreen.findPreference<Preference>(keyPullRemote(context))?.apply {
+            title = context.getString(R.string.settings_save_sync_pull_remote)
+            summary = context.getString(R.string.settings_save_sync_pull_remote_description)
+            isEnabled = saveSyncManager.isConfigured() && !syncInProgress
+            dependency = keySyncEnabled(context)
+            isIconSpaceReserved = false
+        }
+
         preferenceScreen.findPreference<MultiSelectListPreference>(keySyncCores(context))?.apply {
             title = context.getString(R.string.settings_save_sync_include_states)
             summary = context.getString(R.string.settings_save_sync_include_states_description)
@@ -120,9 +148,39 @@ class SaveSyncPreferences(private val saveSyncManager: SaveSyncManager) {
                 handleSaveSyncRefresh(context)
                 true
             }
+            keyPushLocal(context) -> {
+                confirmDirectionalSync(activity ?: return false, SaveSyncDirection.PREFER_LOCAL)
+                true
+            }
+            keyPullRemote(context) -> {
+                confirmDirectionalSync(activity ?: return false, SaveSyncDirection.PREFER_REMOTE)
+                true
+            }
             else -> false
         }
     }
+
+    private fun confirmDirectionalSync(
+        activity: Activity,
+        direction: SaveSyncDirection,
+    ) {
+        val message =
+            when (direction) {
+                SaveSyncDirection.PREFER_LOCAL -> R.string.settings_save_sync_push_local_confirm
+                else -> R.string.settings_save_sync_pull_remote_confirm
+            }
+        AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                SaveSyncWork.enqueueManualWork(activity.applicationContext, direction)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun keyPushLocal(context: Context) = context.getString(R.string.pref_key_save_sync_push_local)
+
+    private fun keyPullRemote(context: Context) = context.getString(R.string.pref_key_save_sync_pull_remote)
 
     private fun keySyncEnabled(context: Context) = context.getString(R.string.pref_key_save_sync_enable)
 

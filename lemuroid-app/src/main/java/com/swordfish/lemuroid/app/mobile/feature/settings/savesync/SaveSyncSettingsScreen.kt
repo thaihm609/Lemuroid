@@ -2,9 +2,15 @@ package com.swordfish.lemuroid.app.mobile.feature.settings.savesync
 
 import android.content.Intent
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -17,6 +23,7 @@ import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsPage
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsSwitch
 import com.swordfish.lemuroid.app.utils.android.settings.booleanPreferenceState
 import com.swordfish.lemuroid.app.utils.android.settings.stringsSetPreferenceState
+import com.swordfish.lemuroid.lib.savesync.SaveSyncDirection
 
 @Composable
 fun SaveSyncSettingsScreen(
@@ -34,6 +41,8 @@ fun SaveSyncSettingsScreen(
         viewModel.saveSyncInProgress
             .collectAsState(true)
             .value
+
+    var pendingDirection by remember { mutableStateOf<SaveSyncDirection?>(null) }
 
     LemuroidSettingsPage(modifier = modifier.fillMaxSize()) {
         LemuroidCardSettingsGroup {
@@ -98,6 +107,44 @@ fun SaveSyncSettingsScreen(
                 enabled = saveSyncState.isConfigured && !isSyncInProgress,
                 onClick = { SaveSyncWork.enqueueManualWork(context) },
             )
+            LemuroidSettingsMenuLink(
+                title = { Text(text = stringResource(id = R.string.settings_save_sync_push_local)) },
+                subtitle = { Text(text = stringResource(id = R.string.settings_save_sync_push_local_description)) },
+                enabled = saveSyncState.isConfigured && !isSyncInProgress,
+                onClick = { pendingDirection = SaveSyncDirection.PREFER_LOCAL },
+            )
+            LemuroidSettingsMenuLink(
+                title = { Text(text = stringResource(id = R.string.settings_save_sync_pull_remote)) },
+                subtitle = { Text(text = stringResource(id = R.string.settings_save_sync_pull_remote_description)) },
+                enabled = saveSyncState.isConfigured && !isSyncInProgress,
+                onClick = { pendingDirection = SaveSyncDirection.PREFER_REMOTE },
+            )
         }
+    }
+
+    pendingDirection?.let { direction ->
+        val message =
+            if (direction == SaveSyncDirection.PREFER_LOCAL) {
+                R.string.settings_save_sync_push_local_confirm
+            } else {
+                R.string.settings_save_sync_pull_remote_confirm
+            }
+        AlertDialog(
+            onDismissRequest = { pendingDirection = null },
+            text = { Text(text = stringResource(id = message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        SaveSyncWork.enqueueManualWork(context.applicationContext, direction)
+                        pendingDirection = null
+                    },
+                ) { Text(text = stringResource(id = android.R.string.ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDirection = null }) {
+                    Text(text = stringResource(id = android.R.string.cancel))
+                }
+            },
+        )
     }
 }

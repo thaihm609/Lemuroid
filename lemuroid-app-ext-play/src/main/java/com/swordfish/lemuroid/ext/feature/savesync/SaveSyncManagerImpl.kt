@@ -7,6 +7,7 @@ import com.swordfish.lemuroid.ext.R
 import com.swordfish.lemuroid.ext.onedrive.OneDriveSync
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
+import com.swordfish.lemuroid.lib.savesync.SaveSyncDirection
 import com.swordfish.lemuroid.lib.savesync.SaveSyncManager
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import kotlinx.coroutines.Dispatchers
@@ -73,15 +74,20 @@ class SaveSyncManagerImpl(
             "${OneDriveSync.PROVIDER_NAME}: ${oneDrive.getConfigInfo()}"
     }
 
-    override suspend fun sync(cores: Set<CoreID>): Unit =
+    override suspend fun sync(cores: Set<CoreID>): Unit = sync(cores, SaveSyncDirection.NEWEST)
+
+    override suspend fun sync(
+        cores: Set<CoreID>,
+        direction: SaveSyncDirection,
+    ): Unit =
         withContext(Dispatchers.IO) {
             synchronized(SYNC_LOCK) {
                 var success = false
                 if (googleDrive.isConfigured()) {
-                    success = googleDrive.sync(cores) || success
+                    success = googleDrive.sync(cores, direction) || success
                 }
                 if (oneDrive.isConfigured()) {
-                    success = oneDrive.sync(cores) || success
+                    success = oneDrive.sync(cores, direction) || success
                 }
                 if (success) {
                     lastSyncTimestamp = System.currentTimeMillis()

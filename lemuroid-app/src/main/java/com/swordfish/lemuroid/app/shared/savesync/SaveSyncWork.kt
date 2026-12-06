@@ -19,6 +19,7 @@ import com.swordfish.lemuroid.app.utils.android.createSyncForegroundInfo
 import com.swordfish.lemuroid.lib.injection.AndroidWorkerInjection
 import com.swordfish.lemuroid.lib.injection.WorkerKey
 import com.swordfish.lemuroid.lib.library.findByName
+import com.swordfish.lemuroid.lib.savesync.SaveSyncDirection
 import com.swordfish.lemuroid.lib.savesync.SaveSyncManager
 import dagger.Binds
 import dagger.android.AndroidInjector
@@ -51,8 +52,13 @@ class SaveSyncWork(context: Context, workerParams: WorkerParameters) :
                 .mapNotNull { findByName(it) }
                 .toSet()
 
+        val direction =
+            inputData.getString(DIRECTION)
+                ?.let { runCatching { SaveSyncDirection.valueOf(it) }.getOrNull() }
+                ?: SaveSyncDirection.NEWEST
+
         try {
-            saveSyncManager.sync(coresToSync)
+            saveSyncManager.sync(coresToSync, direction)
         } catch (e: Throwable) {
             Timber.e(e, "Error in saves sync")
         }
@@ -93,9 +99,13 @@ class SaveSyncWork(context: Context, workerParams: WorkerParameters) :
         val UNIQUE_WORK_ID: String = SaveSyncWork::class.java.simpleName
         val UNIQUE_PERIODIC_WORK_ID: String = SaveSyncWork::class.java.simpleName + "Periodic"
         private const val IS_AUTO = "IS_AUTO"
+        private const val DIRECTION = "DIRECTION"
 
-        fun enqueueManualWork(applicationContext: Context) {
-            val inputData: Data = workDataOf(IS_AUTO to false)
+        fun enqueueManualWork(
+            applicationContext: Context,
+            direction: SaveSyncDirection = SaveSyncDirection.NEWEST,
+        ) {
+            val inputData: Data = workDataOf(IS_AUTO to false, DIRECTION to direction.name)
 
             WorkManager.getInstance(applicationContext).enqueueUniqueWork(
                 UNIQUE_WORK_ID,
