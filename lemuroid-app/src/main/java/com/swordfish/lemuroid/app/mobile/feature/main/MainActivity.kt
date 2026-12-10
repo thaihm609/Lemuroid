@@ -1,5 +1,6 @@
 package com.swordfish.lemuroid.app.mobile.feature.main
 
+import com.swordfish.lemuroid.app.shared.storage.DirectAccessPermission
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
@@ -119,6 +120,7 @@ class MainActivity : RetrogradeComponentActivity(), BusyActivity {
         GlobalScope.safeLaunch {
             reviewManager.initialize(applicationContext)
         }
+        DirectAccessPermission.askOnce(this)
 
         setContent {
             val navController = rememberNavController()
