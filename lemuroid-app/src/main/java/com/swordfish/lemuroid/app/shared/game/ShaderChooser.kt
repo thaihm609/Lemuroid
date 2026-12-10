@@ -52,6 +52,7 @@ object ShaderChooser {
             SystemID.NES -> ShaderConfig.CRT
             SystemID.SNES -> ShaderConfig.CRT
             SystemID.FBNEO -> ShaderConfig.CRT
+            SystemID.NEOGEO -> ShaderConfig.CRT
             SystemID.SMS -> ShaderConfig.CRT
             SystemID.PSP -> ShaderConfig.LCD
             SystemID.NDS -> ShaderConfig.LCD
@@ -275,6 +276,7 @@ object ShaderChooser {
             SystemID.NES -> upscale8Bits
             SystemID.SNES -> upscale16Bits
             SystemID.FBNEO -> upscale32Bits
+            SystemID.NEOGEO -> upscale32Bits
             SystemID.SMS -> upscale8Bits
             SystemID.PSP -> modern
             SystemID.NDS -> upscale32Bits

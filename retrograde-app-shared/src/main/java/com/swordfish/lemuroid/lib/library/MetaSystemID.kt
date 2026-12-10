@@ -76,7 +76,7 @@ enum class MetaSystemID(val titleResId: Int, val imageResId: Int, val systemIDs:
     ARCADE(
         R.string.game_system_title_arcade,
         R.drawable.game_system_arcade,
-        listOf(SystemID.FBNEO, SystemID.MAME2003PLUS),
+        listOf(SystemID.FBNEO, SystemID.NEOGEO, SystemID.MAME2003PLUS),
     ),
     ATARI7800(
         R.string.game_system_title_atari7800,
@@ -123,6 +123,7 @@ enum class MetaSystemID(val titleResId: Int, val imageResId: Int, val systemIDs:
         fun fromSystemID(systemID: SystemID): MetaSystemID {
             return when (systemID) {
                 SystemID.FBNEO -> ARCADE
+                SystemID.NEOGEO -> ARCADE
                 SystemID.MAME2003PLUS -> ARCADE
                 SystemID.ATARI2600 -> ATARI2600
                 SystemID.GB -> GB

@@ -12,13 +12,19 @@ object ArcadeFiles {
 
     private val BIOS_SETS =
         setOf(
-            "neogeo", "pgm", "skns", "decocass", "isgsm", "nmk004", "ym2608", "cchip", "bubsys",
+            "neogeo", "aes", "pgm", "skns", "decocass", "isgsm", "nmk004", "ym2608", "cchip", "bubsys",
             "namcoc69", "namcoc70", "namcoc75", "midssio", "qsound", "hiscore",
         )
 
     fun isArcadeFolder(path: String?): Boolean {
         val lower = path?.lowercase(Locale.ROOT) ?: return false
         return FOLDER_HINTS.any { lower.contains(it) }
+    }
+
+    /** Neo Geo BIOS sets that Geolith (.neo games) reads from the root of the system folder. */
+    fun isNeoGeoBios(fileName: String): Boolean {
+        val lower = fileName.lowercase(Locale.ROOT)
+        return lower == "neogeo.zip" || lower == "aes.zip"
     }
 
     fun isBios(fileName: String): Boolean {

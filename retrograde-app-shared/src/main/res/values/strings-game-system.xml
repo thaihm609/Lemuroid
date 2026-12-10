@@ -34,6 +34,7 @@
     <string name="game_system_abbr_sms">SMS</string>
     <string name="game_system_abbr_psp">PSP</string>
     <string name="game_system_abbr_arcade_fbneo">FBNeo</string>
+    <string name="game_system_abbr_neogeo">Neo Geo</string>
     <string name="game_system_abbr_arcade_mame2003_plus">MAME2003</string>
     <string name="game_system_abbr_atari7800">A78</string>
     <string name="game_system_abbr_lynx">Lynx</string>
@@ -60,6 +61,7 @@
     <string name="game_system_title_sms">Sega Master System</string>
     <string name="game_system_title_psp">PlayStation Portable</string>
     <string name="game_system_title_arcade_fbneo">FBNeo</string>
+    <string name="game_system_title_neogeo">Neo Geo (.neo)</string>
     <string name="game_system_title_arcade_mame2003_plus">MAME2003 Plus</string>
     <string name="game_system_title_atari7800">Atari 7800</string>
     <string name="game_system_title_lynx">Atari Lynx</string>

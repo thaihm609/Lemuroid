@@ -15,6 +15,7 @@ enum class SystemID(val dbname: String) {
     ATARI2600("atari2600"),
     PSX("psx"),
     FBNEO("fbneo"),
+    NEOGEO("neogeo"),
     MAME2003PLUS("mame2003plus"),
     PC_ENGINE("pce"),
     LYNX("lynx"),

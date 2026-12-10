@@ -34,6 +34,10 @@ object DocumentFileParser {
         context: Context,
         baseStorageFile: BaseStorageFile,
     ): StorageFile {
+        // neogeo.zip anywhere: Geolith (.neo games) needs it in system/, FBNeo in system/fbneo.
+        if (ArcadeFiles.isNeoGeoBios(baseStorageFile.name)) {
+            copyArcadeBios(context, baseStorageFile)
+        }
         val inputStream = context.contentResolver.openInputStream(baseStorageFile.uri)
         return ZipInputStream(inputStream).use {
             val gameEntry = findGameEntry(it, baseStorageFile.size)
@@ -76,15 +80,20 @@ object DocumentFileParser {
         context: Context,
         baseStorageFile: BaseStorageFile,
     ) {
-        runCatching {
-            val folder = File(File(context.filesDir, "system"), "fbneo").apply { mkdirs() }
-            val destination = File(folder, baseStorageFile.name.lowercase())
-            if (destination.exists() && destination.length() == baseStorageFile.size) return
-            context.contentResolver.openInputStream(baseStorageFile.uri)?.use { input ->
-                destination.outputStream().use { input.copyTo(it) }
-            }
-            Timber.i("Copied arcade BIOS ${baseStorageFile.name} to $destination")
-        }.onFailure { Timber.e(it, "Cannot copy arcade BIOS ${baseStorageFile.name}") }
+        val system = File(context.filesDir, "system")
+        val name = baseStorageFile.name.lowercase()
+        val destinations = mutableListOf(File(File(system, "fbneo"), name))
+        if (ArcadeFiles.isNeoGeoBios(name)) destinations.add(File(system, name))
+        for (destination in destinations) {
+            runCatching {
+                destination.parentFile?.mkdirs()
+                if (destination.exists() && destination.length() == baseStorageFile.size) return@runCatching
+                context.contentResolver.openInputStream(baseStorageFile.uri)?.use { input ->
+                    destination.outputStream().use { input.copyTo(it) }
+                }
+                Timber.i("Copied arcade BIOS ${baseStorageFile.name} to $destination")
+            }.onFailure { Timber.e(it, "Cannot copy arcade BIOS ${baseStorageFile.name}") }
+        }
     }
 
     private fun parseCompressedGame(

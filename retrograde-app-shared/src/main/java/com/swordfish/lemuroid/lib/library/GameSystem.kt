@@ -894,6 +894,28 @@ data class GameSystem(
                             scanByPathAndSupportedExtensions = false,
                         ),
                 ),
+                // TerraOnion .neo files (decrypted Neo Geo carts), which FBNeo cannot read.
+                // Geolith in MVS mode reads neogeo.zip from the system folder.
+                GameSystem(
+                    SystemID.NEOGEO,
+                    "SNK - Neo Geo",
+                    R.string.game_system_title_neogeo,
+                    R.string.game_system_abbr_neogeo,
+                    listOf(
+                        SystemCoreConfig(
+                            CoreID.GEOLITH,
+                            defaultSettings =
+                                listOf(
+                                    CoreVariable("geolith_system_type", "mvs"),
+                                ),
+                            controllerConfigs =
+                                hashMapOf(
+                                    0 to arrayListOf(ControllerConfigs.FB_NEO_4),
+                                ),
+                        ),
+                    ),
+                    uniqueExtensions = listOf("neo"),
+                ),
                 GameSystem(
                     SystemID.MAME2003PLUS,
                     "MAME 2003-Plus",

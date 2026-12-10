@@ -106,6 +106,11 @@ enum class CoreID(
         "Citra",
         "libcitra_libretro_android.so",
     ),
+    GEOLITH(
+        "geolith",
+        "Geolith",
+        "libgeolith_libretro_android.so",
+    ),
     DOSBOX_PURE(
         "dosbox_pure",
         "DosBox Pure",

@@ -17,7 +17,7 @@ object SharedCores {
     private const val BASE_URL = "https://github.com/thaihm609/LemuroidiOS/releases/download/$TAG/"
     private const val ABI = "arm64-v8a"
 
-    private val CORES = setOf("mgba", "snes9x", "fceumm", "gambatte", "genesis_plus_gx", "melonds", "fbneo")
+    private val CORES = setOf("mgba", "snes9x", "fceumm", "gambatte", "genesis_plus_gx", "melonds", "fbneo", "geolith")
 
     fun downloadUrl(
         coreID: CoreID,
