@@ -12,7 +12,7 @@ object SharedCores {
     const val TAG = "cores-2026.12.08"
 
     /** Folder name of the downloaded cores: changing it replaces the cores already downloaded. */
-    const val VERSION = "1.17.0-shared-2026.12.08d"
+    const val VERSION = "1.17.0-shared-2026.12.08e"
 
     private const val BASE_URL = "https://github.com/thaihm609/LemuroidiOS/releases/download/$TAG/"
 
