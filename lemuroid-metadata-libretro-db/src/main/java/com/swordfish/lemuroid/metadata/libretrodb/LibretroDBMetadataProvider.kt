@@ -6,6 +6,7 @@ import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadata
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadataProvider
 import com.swordfish.lemuroid.lib.storage.StorageFile
+import com.swordfish.lemuroid.lib.storage.local.ArcadeFiles
 import com.swordfish.lemuroid.metadata.libretrodb.db.LibretroDBManager
 import com.swordfish.lemuroid.metadata.libretrodb.db.LibretroDatabase
 import com.swordfish.lemuroid.metadata.libretrodb.db.entity.LibretroRom
@@ -28,6 +29,9 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         val db = ovgdbManager.dbInstance
 
         Timber.d("Looking metadata for file: $storageFile")
+
+        // BIOS sets (neogeo.zip…) are not games.
+        if (ArcadeFiles.isArcadeFolder(storageFile.path) && ArcadeFiles.isBios(storageFile.name)) return null
 
         val metadata =
             runCatching {
@@ -101,6 +105,8 @@ class LibretroDBMetadataProvider(private val ovgdbManager: LibretroDBManager) :
         parent: String?,
         dbname: String,
     ): Boolean {
+        // Arcade games are also found in "arcade", "neogeo", "mame"… folders, like in the iOS app.
+        if (dbname == SystemID.FBNEO.dbname && ArcadeFiles.isArcadeFolder(parent)) return true
         return parent?.toLowerCase(Locale.getDefault())?.contains(dbname) == true
     }
 

@@ -3,10 +3,12 @@ package com.swordfish.lemuroid.lib.storage.local
 import android.content.Context
 import com.swordfish.lemuroid.common.kotlin.calculateCrc32
 import com.swordfish.lemuroid.common.kotlin.toStringCRC32
+import com.swordfish.lemuroid.lib.library.SystemID
 import com.swordfish.lemuroid.lib.storage.BaseStorageFile
 import com.swordfish.lemuroid.lib.storage.StorageFile
 import com.swordfish.lemuroid.lib.storage.scanner.SerialScanner
 import timber.log.Timber
+import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
@@ -40,9 +42,49 @@ object DocumentFileParser {
                 parseCompressedGame(baseStorageFile, gameEntry, it)
             } else {
                 Timber.d("Handing zip file as standard: ${baseStorageFile.name}")
-                parseStandardFile(context, baseStorageFile)
+                parseArcadeZip(context, baseStorageFile) ?: parseStandardFile(context, baseStorageFile)
             }
         }
+    }
+
+    /**
+     * A zip of ROM chips in an arcade folder (see [ArcadeFiles]) is an FBNeo game, even when the
+     * libretro database does not know it. BIOS sets found there are copied to system/fbneo.
+     */
+    private fun parseArcadeZip(
+        context: Context,
+        baseStorageFile: BaseStorageFile,
+    ): StorageFile? {
+        if (!ArcadeFiles.isArcadeFolder(baseStorageFile.path)) return null
+        if (ArcadeFiles.isBios(baseStorageFile.name)) {
+            copyArcadeBios(context, baseStorageFile)
+            return null
+        }
+        Timber.d("Handing zip file as arcade game: ${baseStorageFile.name}")
+        return StorageFile(
+            baseStorageFile.name,
+            baseStorageFile.size,
+            null,
+            null,
+            baseStorageFile.uri,
+            baseStorageFile.uri.path,
+            SystemID.FBNEO,
+        )
+    }
+
+    private fun copyArcadeBios(
+        context: Context,
+        baseStorageFile: BaseStorageFile,
+    ) {
+        runCatching {
+            val folder = File(File(context.filesDir, "system"), "fbneo").apply { mkdirs() }
+            val destination = File(folder, baseStorageFile.name.lowercase())
+            if (destination.exists() && destination.length() == baseStorageFile.size) return
+            context.contentResolver.openInputStream(baseStorageFile.uri)?.use { input ->
+                destination.outputStream().use { input.copyTo(it) }
+            }
+            Timber.i("Copied arcade BIOS ${baseStorageFile.name} to $destination")
+        }.onFailure { Timber.e(it, "Cannot copy arcade BIOS ${baseStorageFile.name}") }
     }
 
     private fun parseCompressedGame(

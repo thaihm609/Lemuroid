@@ -6,6 +6,7 @@ import android.os.Build
 import com.swordfish.lemuroid.common.files.safeDelete
 import com.swordfish.lemuroid.common.kotlin.writeToFile
 import com.swordfish.lemuroid.lib.core.CoreUpdater
+import com.swordfish.lemuroid.lib.core.SharedCores
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import kotlinx.coroutines.Dispatchers
@@ -46,12 +47,14 @@ class GithubCoreDownloader(
 
         runCatching { deleteOutdatedCores(mainCoresDirectory, CORES_VERSION) }
 
+        val abi = Build.SUPPORTED_ABIS.first()
         val uri =
-            BASE_URI.buildUpon()
-                .appendEncodedPath("raw/$CORES_VERSION/lemuroid_core_${coreID.coreName}/src/main/jniLibs/")
-                .appendPath(Build.SUPPORTED_ABIS.first())
-                .appendPath(libFileName)
-                .build()
+            SharedCores.downloadUrl(coreID, abi)?.let { Uri.parse(it) }
+                ?: BASE_URI.buildUpon()
+                    .appendEncodedPath("raw/$LEMUROID_CORES_VERSION/lemuroid_core_${coreID.coreName}/src/main/jniLibs/")
+                    .appendPath(abi)
+                    .appendPath(libFileName)
+                    .build()
 
         try {
             val response = api.downloadFile(uri.toString())
@@ -87,7 +90,8 @@ class GithubCoreDownloader(
 
     companion object {
         // Keep in sync with the "free" flavor CoreUpdaterImpl and the app versionName.
-        private const val CORES_VERSION = "1.17.0"
+        private val CORES_VERSION = SharedCores.VERSION
+        private const val LEMUROID_CORES_VERSION = "1.17.0"
         private val BASE_URI: Uri = Uri.parse("https://github.com/Swordfish90/LemuroidCores/")
 
         private const val PLAY_STORE_PACKAGE = "com.android.vending"

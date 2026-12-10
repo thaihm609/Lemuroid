@@ -26,6 +26,7 @@ import android.os.Build
 import com.swordfish.lemuroid.common.files.safeDelete
 import com.swordfish.lemuroid.common.kotlin.writeToFile
 import com.swordfish.lemuroid.lib.core.CoreUpdater
+import com.swordfish.lemuroid.lib.core.SharedCores
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
@@ -44,7 +45,10 @@ class CoreUpdaterImpl(
 ) : CoreUpdater {
     // This is the last tagged versions of cores.
     companion object {
-        private const val CORES_VERSION = "1.17.0"
+        private val CORES_VERSION = SharedCores.VERSION
+
+        // Tag of Swordfish90/LemuroidCores for the cores not shared with iOS.
+        private const val LEMUROID_CORES_VERSION = "1.17.0"
     }
 
     private val baseUri = Uri.parse("https://github.com/Swordfish90/LemuroidCores/")
@@ -97,12 +101,14 @@ class CoreUpdaterImpl(
             deleteOutdatedCores(mainCoresDirectory, CORES_VERSION)
         }
 
+        val abi = Build.SUPPORTED_ABIS.first()
         val uri =
-            baseUri.buildUpon()
-                .appendEncodedPath("raw/$CORES_VERSION/lemuroid_core_${coreID.coreName}/src/main/jniLibs/")
-                .appendPath(Build.SUPPORTED_ABIS.first())
-                .appendPath(libFileName)
-                .build()
+            SharedCores.downloadUrl(coreID, abi)?.let { Uri.parse(it) }
+                ?: baseUri.buildUpon()
+                    .appendEncodedPath("raw/$LEMUROID_CORES_VERSION/lemuroid_core_${coreID.coreName}/src/main/jniLibs/")
+                    .appendPath(abi)
+                    .appendPath(libFileName)
+                    .build()
 
         try {
             downloadFile(uri, destFile)
