@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.app.tv.shared
 
 import android.graphics.Color
+import android.text.TextUtils
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -34,6 +35,13 @@ class GamePresenter(
         cardView.isFocusable = true
         cardView.isFocusableInTouchMode = true
         (cardView.findViewById<View>(androidx.leanback.R.id.content_text) as TextView).setTextColor(Color.LTGRAY)
+        // Long names scroll on the focused card instead of ending with "...".
+        val title = cardView.findViewById<TextView>(androidx.leanback.R.id.title_text)
+        title.ellipsize = TextUtils.TruncateAt.MARQUEE
+        title.marqueeRepeatLimit = -1
+        title.setHorizontallyScrolling(true)
+        cardView.onFocusChangeListener =
+            View.OnFocusChangeListener { _, hasFocus -> title.isSelected = hasFocus }
         return ViewHolder(cardView)
     }
 
