@@ -37,6 +37,7 @@ import com.swordfish.lemuroid.lib.saves.SavesManager
 import com.swordfish.lemuroid.lib.saves.StatesManager
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import com.swordfish.lemuroid.lib.storage.RomFiles
+import com.swordfish.lemuroid.lib.storage.local.NeoGeoBios
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import timber.log.Timber
@@ -84,6 +85,12 @@ class GameLoader(
                     }.getOrElse { throw GameLoaderException(GameLoaderError.LoadCore) }
 
                 emit(LoadingState.LoadingGame)
+
+                if (systemCoreConfig.coreID == CoreID.GEOLITH &&
+                    !NeoGeoBios.ensure(appContext, directoriesManager.getSystemDirectory())
+                ) {
+                    throw GameLoaderException(GameLoaderError.MissingBiosFiles(listOf(NeoGeoBios.FILE_NAME)))
+                }
 
                 val missingBiosFiles = biosManager.getMissingBiosFiles(systemCoreConfig, game)
                 if (missingBiosFiles.isNotEmpty()) {
