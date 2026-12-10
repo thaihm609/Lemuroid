@@ -59,7 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.R
-import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameTexts
+import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidGameFullTexts
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.LemuroidSmallGameImage
 import com.swordfish.lemuroid.app.shared.savetransfer.SaveTransferActivity
 import com.swordfish.lemuroid.lib.library.db.entity.Game
@@ -283,7 +283,7 @@ private fun ContextActionHeader(game: Game) {
                     .align(Alignment.CenterVertically),
             game = game,
         )
-        LemuroidGameTexts(
+        LemuroidGameFullTexts(
             modifier =
                 Modifier
                     .weight(1f)

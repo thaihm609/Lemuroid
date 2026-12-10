@@ -50,3 +50,35 @@ fun LemuroidTexts(
         )
     }
 }
+
+/** The game's whole name and file name, never cut (long-press menu). */
+@Composable
+fun LemuroidGameFullTexts(
+    modifier: Modifier = Modifier,
+    game: Game,
+) {
+    val context = LocalContext.current
+    val subtitle =
+        remember(game.id) {
+            GameUtils.getGameSubtitle(context, game)
+        }
+    Column(
+        modifier = modifier.padding(8.dp),
+    ) {
+        Text(
+            text = game.displayName(),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.labelSmall,
+        )
+        if (game.fileName != game.displayName()) {
+            Text(
+                text = game.fileName,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
