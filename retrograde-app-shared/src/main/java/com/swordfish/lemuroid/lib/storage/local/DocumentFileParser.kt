@@ -16,6 +16,10 @@ object DocumentFileParser {
     private const val MAX_CHECKED_ENTRIES = 3
     private const val SINGLE_ARCHIVE_THRESHOLD = 0.9
     private const val MAX_SIZE_CRC32 = 1_000_000_000
+    private const val MAX_STREAMED_ENTRIES = 8
+
+    // Resource forks the Mac adds to its zips, never the game.
+    private val IGNORED_ENTRY_PREFIXES = listOf("__MACOSX/")
 
     fun parseDocumentFile(
         context: Context,
@@ -39,16 +43,62 @@ object DocumentFileParser {
             copyArcadeBios(context, baseStorageFile)
         }
         val inputStream = context.contentResolver.openInputStream(baseStorageFile.uri)
-        return ZipInputStream(inputStream).use {
-            val gameEntry = findGameEntry(it, baseStorageFile.size)
-            if (gameEntry != null) {
-                Timber.d("Handing zip file as compressed game: ${baseStorageFile.name}")
-                parseCompressedGame(baseStorageFile, gameEntry, it)
-            } else {
-                Timber.d("Handing zip file as standard: ${baseStorageFile.name}")
-                parseArcadeZip(context, baseStorageFile) ?: parseStandardFile(context, baseStorageFile)
+        val compressedGame =
+            ZipInputStream(inputStream).use {
+                findGameEntry(it, baseStorageFile.size)?.let { entry ->
+                    Timber.d("Handing zip file as compressed game: ${baseStorageFile.name}")
+                    parseCompressedGame(baseStorageFile, entry, it)
+                }
+            } ?: parseStreamedZip(context, baseStorageFile)
+        if (compressedGame != null) return compressedGame
+
+        Timber.d("Handing zip file as standard: ${baseStorageFile.name}")
+        return parseArcadeZip(context, baseStorageFile) ?: parseStandardFile(context, baseStorageFile)
+    }
+
+    /**
+     * Zips written as a stream (the iPhone/Mac "Compress", many phone apps) only store the sizes
+     * after each file's data, so [findGameEntry] sees no size and the game was not listed. Here
+     * every entry is read through, which fills in its sizes and CRC, and the zip is opened again
+     * at the game entry.
+     */
+    private fun parseStreamedZip(
+        context: Context,
+        baseStorageFile: BaseStorageFile,
+    ): StorageFile? {
+        // Arcade sets are many ROM chips, never one game file.
+        if (baseStorageFile.size <= 0 || ArcadeFiles.isArcadeFolder(baseStorageFile.path)) return null
+        val (gameIndex, gameEntry) =
+            runCatching {
+                ZipInputStream(context.contentResolver.openInputStream(baseStorageFile.uri)).use { zip ->
+                    var index = 0
+                    var found: Pair<Int, ZipEntry>? = null
+                    while (found == null && index <= MAX_STREAMED_ENTRIES) {
+                        val entry = zip.nextEntry ?: break
+                        if (entry.isDirectory || entry.compressedSize >= 0) {
+                            index++
+                            continue
+                        }
+                        zip.closeEntry() // reads the data and the sizes written after it
+                        if (isGameEntry(entry, baseStorageFile.size, IGNORED_ENTRY_PREFIXES)) {
+                            found = index to entry
+                        }
+                        index++
+                    }
+                    found
+                }
+            }.onFailure { Timber.e(it, "Cannot read ${baseStorageFile.name}") }.getOrNull() ?: return null
+
+        return runCatching {
+            ZipInputStream(context.contentResolver.openInputStream(baseStorageFile.uri)).use { zip ->
+                // The entry of the first pass carries the size and CRC; this stream is at its data.
+                var entry: ZipEntry? = null
+                repeat(gameIndex + 1) { entry = zip.nextEntry }
+                if (entry?.name != gameEntry.name) return@use null
+                Timber.d("Handing streamed zip file as compressed game: ${baseStorageFile.name}")
+                parseCompressedGame(baseStorageFile, gameEntry, zip)
             }
-        }
+        }.onFailure { Timber.e(it, "Cannot read ${baseStorageFile.name}") }.getOrNull()
     }
 
     /**
@@ -163,8 +213,10 @@ object DocumentFileParser {
     private fun isGameEntry(
         entry: ZipEntry,
         fileSize: Long,
+        ignoredPrefixes: List<String> = emptyList(),
     ): Boolean {
         if (fileSize <= 0 || entry.compressedSize <= 0) return false
+        if (ignoredPrefixes.any { entry.name.startsWith(it) }) return false
         return (entry.compressedSize.toFloat() / fileSize.toFloat()) > SINGLE_ARCHIVE_THRESHOLD
     }
 }
