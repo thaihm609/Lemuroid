@@ -133,7 +133,9 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
         val originalDocumentUri = Uri.parse(game.fileUri)
         val originalDocument = DocumentFile.fromSingleUri(context, originalDocumentUri)!!
 
-        val isZipped = originalDocument.isZipped() && originalDocument.name != game.fileName
+        // Some file managers do not report zips as application/zip: the name tells too.
+        val isZip = originalDocument.isZipped() || originalDocument.name?.endsWith(".zip", ignoreCase = true) == true
+        val isZipped = isZip && originalDocument.name != game.fileName
 
         return when {
             isZipped && dataFiles.isEmpty() -> getGameRomFilesZipped(game, originalDocument)
@@ -161,12 +163,40 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
             return RomFiles.Standard(listOf(cacheFile))
         }
 
-        val stream =
-            ZipInputStream(
-                context.contentResolver.openInputStream(originalDocument.uri),
-            )
-        stream.extractEntryToFile(game.fileName, cacheFile)
+        val extracted =
+            runCatching {
+                val stream =
+                    ZipInputStream(
+                        context.contentResolver.openInputStream(originalDocument.uri),
+                    )
+                stream.extractEntryToFile(game.fileName, cacheFile)
+            }.isSuccess
+        if (!extracted) extractFromZipDirectory(game, originalDocument, cacheFile)
         return RomFiles.Standard(listOf(cacheFile))
+    }
+
+    /**
+     * Zips the stream reader cannot open (stored files with sizes after the data, names not in
+     * UTF-8, ...) are copied and opened with [ZipDirectory.extract], which reads their directory.
+     */
+    private fun extractFromZipDirectory(
+        game: Game,
+        originalDocument: DocumentFile,
+        cacheFile: File,
+    ) {
+        cacheFile.delete()
+        val zipCopy = File(cacheFile.parentFile, "${cacheFile.name}.zip.tmp")
+        try {
+            context.contentResolver.openInputStream(originalDocument.uri)?.use { input ->
+                zipCopy.outputStream().use { input.copyTo(it) }
+            }
+            if (!ZipDirectory.extract(zipCopy, game.fileName, cacheFile)) {
+                cacheFile.delete()
+                throw IllegalStateException("Cannot extract ${game.fileName}")
+            }
+        } finally {
+            zipCopy.delete()
+        }
     }
 
     private fun getGameRomFilesVirtual(

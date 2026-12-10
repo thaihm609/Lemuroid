@@ -25,7 +25,7 @@ object DocumentFileParser {
         context: Context,
         baseStorageFile: BaseStorageFile,
     ): StorageFile {
-        return if (baseStorageFile.extension == "zip") {
+        return if (baseStorageFile.extension.equals("zip", ignoreCase = true)) {
             Timber.d("Detected zip file. ${baseStorageFile.name}")
             parseZipFile(context, baseStorageFile)
         } else {
@@ -42,18 +42,63 @@ object DocumentFileParser {
         if (ArcadeFiles.isNeoGeoBios(baseStorageFile.name)) {
             copyArcadeBios(context, baseStorageFile)
         }
-        val inputStream = context.contentResolver.openInputStream(baseStorageFile.uri)
         val compressedGame =
-            ZipInputStream(inputStream).use {
-                findGameEntry(it, baseStorageFile.size)?.let { entry ->
-                    Timber.d("Handing zip file as compressed game: ${baseStorageFile.name}")
-                    parseCompressedGame(baseStorageFile, entry, it)
+            runCatching {
+                val inputStream = context.contentResolver.openInputStream(baseStorageFile.uri)
+                ZipInputStream(inputStream).use {
+                    findGameEntry(it, baseStorageFile.size)?.let { entry ->
+                        Timber.d("Handing zip file as compressed game: ${baseStorageFile.name}")
+                        parseCompressedGame(baseStorageFile, entry, it)
+                    }
                 }
-            } ?: parseStreamedZip(context, baseStorageFile)
+            }.onFailure { Timber.w(it, "Cannot stream ${baseStorageFile.name}") }.getOrNull()
+                ?: parseZipDirectory(context, baseStorageFile)
+                ?: parseStreamedZip(context, baseStorageFile)
         if (compressedGame != null) return compressedGame
 
         Timber.d("Handing zip file as standard: ${baseStorageFile.name}")
         return parseArcadeZip(context, baseStorageFile) ?: parseStandardFile(context, baseStorageFile)
+    }
+
+    /**
+     * The zips the stream reader cannot handle (stored files, sizes after the data, Zip64, other
+     * compression methods, names not in UTF-8, see [ZipDirectory]) are read from their directory.
+     */
+    private fun parseZipDirectory(
+        context: Context,
+        baseStorageFile: BaseStorageFile,
+    ): StorageFile? {
+        // Arcade sets are many ROM chips, never one game file.
+        if (baseStorageFile.size <= 0 || ArcadeFiles.isArcadeFolder(baseStorageFile.path)) return null
+        val entries = ZipDirectory.list(context, baseStorageFile.uri) ?: return null
+        val entry =
+            entries
+                .filter { !it.name.endsWith("/") }
+                .filter { IGNORED_ENTRY_PREFIXES.none { prefix -> it.name.startsWith(prefix) } }
+                .firstOrNull {
+                    it.compressedSize > 0 &&
+                        it.compressedSize.toFloat() / baseStorageFile.size > SINGLE_ARCHIVE_THRESHOLD
+                }
+                ?: return null
+
+        Timber.d("Handing zip file as compressed game from its directory: ${baseStorageFile.name}")
+        val diskInfo =
+            runCatching {
+                ZipInputStream(context.contentResolver.openInputStream(baseStorageFile.uri)).use { zip ->
+                    generateSequence { zip.nextEntry }.firstOrNull { it.name == entry.name } ?: return@use null
+                    SerialScanner.extractInfo(entry.name, zip)
+                }
+            }.getOrNull() ?: SerialScanner.extractInfo(entry.name, ByteArray(0).inputStream())
+
+        return StorageFile(
+            entry.name,
+            entry.size,
+            entry.crc.toStringCRC32(),
+            diskInfo.serial,
+            baseStorageFile.uri,
+            baseStorageFile.uri.path,
+            diskInfo.systemID,
+        )
     }
 
     /**
