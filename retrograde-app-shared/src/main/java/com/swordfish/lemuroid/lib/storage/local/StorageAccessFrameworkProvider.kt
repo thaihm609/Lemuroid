@@ -135,26 +135,11 @@ class StorageAccessFrameworkProvider(private val context: Context) : StorageProv
 
         val isZipped = originalDocument.isZipped() && originalDocument.name != game.fileName
 
-        // Straight from the folder when the storage can be read (no copy, like RetroArch).
-        if (!isZipped) {
-            getGameRomFilesDirect(game, dataFiles)?.let { return it }
-        }
-
         return when {
             isZipped && dataFiles.isEmpty() -> getGameRomFilesZipped(game, originalDocument)
             allowVirtualFiles -> getGameRomFilesVirtual(game, dataFiles)
             else -> getGameRomFilesStandard(game, dataFiles, originalDocument)
         }
-    }
-
-    private fun getGameRomFilesDirect(
-        game: Game,
-        dataFiles: List<DataFile>,
-    ): RomFiles? {
-        val gameFile = DirectGameFiles.resolve(Uri.parse(game.fileUri)) ?: return null
-        val dataEntries = dataFiles.map { DirectGameFiles.resolve(Uri.parse(it.fileUri)) ?: return null }
-        Timber.d("Loading ${game.fileName} directly from $gameFile")
-        return RomFiles.Standard(listOf(gameFile) + dataEntries)
     }
 
     private fun getGameRomFilesStandard(

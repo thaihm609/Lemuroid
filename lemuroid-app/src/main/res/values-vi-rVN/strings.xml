@@ -191,7 +191,4 @@
     <string name="save_transfer_no_picker">Không có ứng dụng chọn file</string>
     <string name="save_transfer_permission_denied">Cần cấp quyền truy cập bộ nhớ</string>
     <string name="shortcut_binding_update_description_single_or_combo">Bấm 1 phím trên \"%1$s\" để dùng riêng phím đó, hoặc bấm lần lượt 2 phím khác nhau để tạo tổ hợp</string>
-    <string name="direct_access_title">Mở game nhanh hơn</string>
-    <string name="direct_access_message">Cho phép Lemuroid đọc bộ nhớ máy giống RetroArch: game sẽ chạy thẳng từ thư mục thay vì phải chép ra trước. Game console trong file zip vẫn được giải nén lần đầu. Nếu không cho phép, app vẫn chạy bình thường, chỉ mở game chậm hơn.</string>
-    <string name="direct_access_allow">Cho phép</string>
 </resources>

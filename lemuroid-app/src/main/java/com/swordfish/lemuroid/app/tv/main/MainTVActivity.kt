@@ -1,6 +1,5 @@
 package com.swordfish.lemuroid.app.tv.main
 
-import com.swordfish.lemuroid.app.shared.storage.DirectAccessPermission
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -64,7 +63,6 @@ class MainTVActivity : BaseTVActivity(), BusyActivity {
         }
 
         ensureLegacyStoragePermissionsIfNeeded()
-        DirectAccessPermission.askOnce(this)
     }
 
     override fun onActivityResult(

@@ -274,7 +274,4 @@
     <string name="tilt_configuration_buttons_l1_r1">L1 - R1</string>
     <string name="tilt_configuration_buttons_l2_r2">L2 - R2</string>
 
-    <string name="direct_access_title">Open games faster</string>
-    <string name="direct_access_message">Allow Lemuroid to read your storage, like RetroArch: games then start straight from their folder instead of being copied first. Zipped console games are still unpacked the first time. Without it everything keeps working, just slower to start.</string>
-    <string name="direct_access_allow">Allow</string>
 </resources>
