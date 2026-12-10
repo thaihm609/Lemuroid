@@ -271,6 +271,7 @@ abstract class LemuroidApplicationModule {
             directoriesManager: DirectoriesManager,
             biosManager: BiosManager,
             desmumeMigrationHandler: DesmumeMigrationHandler,
+            coreUpdater: CoreUpdater,
         ) = GameLoader(
             lemuroidLibrary,
             statesManager,
@@ -281,6 +282,7 @@ abstract class LemuroidApplicationModule {
             directoriesManager,
             biosManager,
             desmumeMigrationHandler,
+            coreUpdater,
         )
 
         @Provides

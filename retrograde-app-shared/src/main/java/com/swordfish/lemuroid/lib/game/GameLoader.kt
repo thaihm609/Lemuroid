@@ -22,6 +22,7 @@ package com.swordfish.lemuroid.lib.game
 import android.content.Context
 import android.os.Build
 import com.swordfish.lemuroid.lib.bios.BiosManager
+import com.swordfish.lemuroid.lib.core.CoreUpdater
 import com.swordfish.lemuroid.lib.core.CoreVariable
 import com.swordfish.lemuroid.lib.core.CoreVariablesManager
 import com.swordfish.lemuroid.lib.library.CoreID
@@ -53,6 +54,7 @@ class GameLoader(
     private val directoriesManager: DirectoriesManager,
     private val biosManager: BiosManager,
     private val desmumeMigrationHandler: DesmumeMigrationHandler,
+    private val coreUpdater: CoreUpdater,
 ) {
     sealed class LoadingState {
         object LoadingCore : LoadingState()
@@ -79,10 +81,17 @@ class GameLoader(
                     throw GameLoaderException(GameLoaderError.UnsupportedArchitecture)
                 }
 
+                // The cores are downloaded in the background after the app starts: a game opened
+                // before that ends (or after a failed download) downloads its core now.
                 val coreLibrary =
-                    runCatching {
-                        findLibrary(appContext, systemCoreConfig.coreID)!!.absolutePath
-                    }.getOrElse { throw GameLoaderException(GameLoaderError.LoadCore) }
+                    (
+                        findLibrary(appContext, systemCoreConfig.coreID)
+                            ?: runCatching {
+                                coreUpdater.downloadCores(appContext, listOf(systemCoreConfig.coreID))
+                                findLibrary(appContext, systemCoreConfig.coreID)
+                            }.onFailure { Timber.e(it, "Cannot download ${systemCoreConfig.coreID}") }
+                                .getOrNull()
+                    )?.absolutePath ?: throw GameLoaderException(GameLoaderError.LoadCore)
 
                 emit(LoadingState.LoadingGame)
 

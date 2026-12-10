@@ -42,7 +42,13 @@ class CoreUpdaterImpl(
             // Sideloaded APK (e.g. Android TV): Play Feature Delivery is not available.
             log("App not installed from Google Play. Downloading cores from GitHub.")
             installAssets(context, coreIDs)
-            coreIDs.forEach { githubCoreDownloader.retrieveCore(context, it) }
+            // One core that cannot be downloaded must not stop the others.
+            var firstError: Throwable? = null
+            coreIDs.forEach { coreID ->
+                runCatching { githubCoreDownloader.retrieveCore(context, coreID) }
+                    .onFailure { if (firstError == null) firstError = it }
+            }
+            firstError?.let { throw it }
             return
         }
 

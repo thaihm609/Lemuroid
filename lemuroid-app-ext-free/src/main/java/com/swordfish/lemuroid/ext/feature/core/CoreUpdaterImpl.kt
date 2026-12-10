@@ -31,9 +31,6 @@ import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import com.swordfish.lemuroid.lib.storage.DirectoriesManager
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
 import retrofit2.Retrofit
 import timber.log.Timber
@@ -60,10 +57,18 @@ class CoreUpdaterImpl(
         coreIDs: List<CoreID>,
     ) {
         val sharedPreferences = SharedPreferencesHelper.getSharedPreferences(context.applicationContext)
-        coreIDs.asFlow()
-            .onEach { retrieveAssets(it, sharedPreferences) }
-            .onEach { retrieveFile(context, it) }
-            .collect()
+        // One core that cannot be downloaded must not stop the others.
+        var firstError: Throwable? = null
+        for (coreID in coreIDs) {
+            runCatching {
+                retrieveAssets(coreID, sharedPreferences)
+                retrieveFile(context, coreID)
+            }.onFailure {
+                Timber.e(it, "Cannot download core $coreID")
+                if (firstError == null) firstError = it
+            }
+        }
+        firstError?.let { throw it }
     }
 
     private suspend fun retrieveFile(
