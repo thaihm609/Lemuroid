@@ -17,7 +17,8 @@ include(
     ":lemuroid-app-ext-play",
     ":lemuroid-app-ext-onedrive",
     ":bundled-cores",
-    ":baselineprofile"
+    ":baselineprofile",
+    ":neo2fbneo"
 )
 
 project(":bundled-cores").projectDir = File("lemuroid-cores/bundled-cores")

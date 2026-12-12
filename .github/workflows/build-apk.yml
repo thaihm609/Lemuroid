@@ -48,7 +48,7 @@ jobs:
           if [ -n "$APP_ID" ]; then
             ARGS="$ARGS -Plemuroid.applicationId=$APP_ID"
           fi
-          ./gradlew $ARGS assembleFreeDynamicDebug assemblePlayDynamicDebug
+          ./gradlew $ARGS assembleFreeDynamicDebug assemblePlayDynamicDebug :neo2fbneo:assembleDebug
 
       - name: Show signing info for Google Cloud (package name + SHA-1)
         run: |
@@ -66,3 +66,9 @@ jobs:
         with:
           name: lemuroid-googledrive-play
           path: lemuroid-app/build/outputs/apk/playDynamic/debug/*.apk
+
+      - name: Upload the .neo to FBNeo converter
+        uses: actions/upload-artifact@v4
+        with:
+          name: neo2fbneo
+          path: neo2fbneo/build/outputs/apk/debug/*.apk
