@@ -25,6 +25,8 @@
 
     <string name="pref_key_translate_show_button" translatable="false">translate_show_button</string>
     <string name="pref_key_translate_show_fast_forward_button" translatable="false">translate_show_fast_forward_button</string>
+    <string name="pref_key_shortcut_save_button" translatable="false">shortcut_save_button</string>
+    <string name="pref_key_shortcut_load_button" translatable="false">shortcut_load_button</string>
     <string name="pref_key_translate_provider" translatable="false">translate_provider</string>
     <string name="pref_key_translate_api_key" translatable="false">translate_api_key</string>
     <string name="pref_key_translate_target" translatable="false">translate_target</string>

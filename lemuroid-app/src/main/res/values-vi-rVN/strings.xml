@@ -220,4 +220,10 @@
     <string name="game_menu_translate_summary">Hiện bản dịch trực tiếp của chữ trên màn hình.</string>
     <string name="settings_title_translate_tv_enabled">Dịch màn hình</string>
 
+    <string name="game_menu_shortcut_translate">Nút dịch nhanh</string>
+    <string name="game_menu_shortcut_fast_forward">Nút tăng tốc nhanh</string>
+    <string name="game_menu_shortcut_save">Nút lưu nhanh</string>
+    <string name="game_menu_shortcut_load">Nút tải nhanh</string>
+    <string name="game_shortcut_save_description">Lưu nhanh</string>
+    <string name="game_shortcut_load_description">Tải nhanh</string>
 </resources>

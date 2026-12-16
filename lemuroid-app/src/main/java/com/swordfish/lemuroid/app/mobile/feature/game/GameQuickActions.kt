@@ -2,7 +2,16 @@ package com.swordfish.lemuroid.app.mobile.feature.game
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -32,28 +41,67 @@ import com.swordfish.lemuroid.app.shared.game.BaseGameScreenViewModel
 import com.swordfish.lemuroid.app.shared.translate.TranslationOverlay
 import com.swordfish.lemuroid.app.shared.translate.TranslationUiState
 
+private val ButtonSize = 44.dp
+private val ButtonSpacing = 8.dp
+private val EdgeGap = 6.dp
+
 /**
- * Optional floating buttons on the phone game screen: translate the screen and fast-forward.
- * Each one can be hidden from Settings → Translation.
+ * Optional shortcut buttons on the phone game screen: translate, fast-forward, quick save and quick load.
+ * They sit next to the game picture (below it in portrait, in the free side in landscape) so they do
+ * not cover it. Each one is switched on or off from the game menu.
  */
 @Composable
-fun BoxScope.GameQuickActions(viewModel: BaseGameScreenViewModel) {
+fun GameQuickActions(
+    viewModel: BaseGameScreenViewModel,
+    viewport: Rect?,
+    isLandscape: Boolean,
+) {
     val showTranslate = viewModel.isTranslateButtonVisible().collectAsState(true).value
     val showFastForward = viewModel.isFastForwardButtonVisible().collectAsState(true).value
+    val showSave = viewModel.isQuickSaveButtonVisible().collectAsState(false).value
+    val showLoad = viewModel.isQuickLoadButtonVisible().collectAsState(false).value
     val fastForwardActive = viewModel.isFastForwardActive().collectAsState(false).value
     val translationState = viewModel.getTranslationState().collectAsState().value
 
-    val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End)
+    val count = listOf(showTranslate, showFastForward, showSave, showLoad).count { it }
+    val density = LocalDensity.current
+    val topStartInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Start)
+    val topEndInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End)
 
-    if (showTranslate || showFastForward) {
-        Column(
-            modifier =
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .windowInsetsPadding(insets)
-                    .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val screenWidth = maxWidth
+        val screenHeight = maxHeight
+        val groupLength = ButtonSize * count + ButtonSpacing * (count - 1).coerceAtLeast(0)
+
+        // Where the buttons go: a free strip beside the game picture, or the corner as a fallback.
+        var rowBelow: Pair<Dp, Dp>? = null // x, y of a horizontal row
+        var columnSide: Pair<Dp, Dp>? = null // x, y of a vertical column
+        if (viewport != null && count > 0) {
+            with(density) {
+                val left = viewport.left.toDp()
+                val right = viewport.right.toDp()
+                val bottom = viewport.bottom.toDp()
+                if (!isLandscape) {
+                    if (screenHeight - bottom >= 160.dp) {
+                        rowBelow = Pair((screenWidth - groupLength) / 2, bottom + EdgeGap)
+                    }
+                } else {
+                    val leftGutter = left
+                    val rightGutter = screenWidth - right
+                    if (maxOf(leftGutter, rightGutter) >= ButtonSize + 16.dp) {
+                        val x =
+                            if (rightGutter >= leftGutter) {
+                                right + (rightGutter - ButtonSize) / 2
+                            } else {
+                                (leftGutter - ButtonSize) / 2
+                            }
+                        columnSide = Pair(x, 56.dp)
+                    }
+                }
+            }
+        }
+
+        val buttons: @Composable () -> Unit = {
             if (showTranslate) {
                 QuickActionButton(
                     icon = Icons.Default.Translate,
@@ -70,20 +118,73 @@ fun BoxScope.GameQuickActions(viewModel: BaseGameScreenViewModel) {
                     onClick = { viewModel.toggleFastForward() },
                 )
             }
+            if (showSave) {
+                QuickActionButton(
+                    icon = Icons.Default.Save,
+                    contentDescription = stringResource(R.string.game_shortcut_save_description),
+                    active = false,
+                    onClick = { viewModel.saveQuickSave() },
+                )
+            }
+            if (showLoad) {
+                QuickActionButton(
+                    icon = Icons.Default.Restore,
+                    contentDescription = stringResource(R.string.game_shortcut_load_description),
+                    active = false,
+                    onClick = { viewModel.loadQuickSave() },
+                )
+            }
         }
-    }
 
-    TranslationOverlay(
-        state = translationState,
-        onDismiss = { viewModel.dismissTranslation() },
-        modifier =
-            Modifier
-                .align(Alignment.TopStart)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Start))
-                .padding(start = 12.dp, end = 64.dp, top = 8.dp)
-                .fillMaxWidth()
-                .widthIn(max = 560.dp),
-    )
+        val row = rowBelow
+        val column = columnSide
+        when {
+            count == 0 -> Unit
+            row != null ->
+                Row(
+                    modifier = Modifier.offset(x = row.first, y = row.second),
+                    horizontalArrangement = Arrangement.spacedBy(ButtonSpacing),
+                ) { buttons() }
+            column != null ->
+                Column(
+                    modifier = Modifier.offset(x = column.first, y = column.second),
+                    verticalArrangement = Arrangement.spacedBy(ButtonSpacing),
+                ) { buttons() }
+            else ->
+                Column(
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .windowInsetsPadding(topEndInsets)
+                            .padding(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(ButtonSpacing),
+                ) { buttons() }
+        }
+
+        // The translation card goes below the picture in portrait (free space), over the top in landscape.
+        val cardModifier =
+            if (row != null) {
+                Modifier
+                    .offset(y = row.second + ButtonSize + ButtonSpacing)
+                    .padding(horizontal = 12.dp)
+                    .fillMaxWidth()
+                    .widthIn(max = 560.dp)
+                    .heightIn(max = 200.dp)
+                    .align(Alignment.TopCenter)
+            } else {
+                Modifier
+                    .align(Alignment.TopStart)
+                    .windowInsetsPadding(topStartInsets)
+                    .padding(start = 12.dp, end = 64.dp, top = 8.dp)
+                    .fillMaxWidth()
+                    .widthIn(max = 560.dp)
+            }
+        TranslationOverlay(
+            state = translationState,
+            onDismiss = { viewModel.dismissTranslation() },
+            modifier = cardModifier,
+        )
+    }
 }
 
 @Composable

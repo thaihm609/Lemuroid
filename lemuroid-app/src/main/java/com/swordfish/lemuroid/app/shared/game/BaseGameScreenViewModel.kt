@@ -303,6 +303,14 @@ class BaseGameScreenViewModel(
         return booleanPreference(R.string.pref_key_translate_show_button, true)
     }
 
+    fun isQuickSaveButtonVisible(): Flow<Boolean> {
+        return booleanPreference(R.string.pref_key_shortcut_save_button, false)
+    }
+
+    fun isQuickLoadButtonVisible(): Flow<Boolean> {
+        return booleanPreference(R.string.pref_key_shortcut_load_button, false)
+    }
+
     fun getTranslationState(): StateFlow<TranslationUiState> = translator.state
 
     /** Phone button: translates the current screen, or closes the translation when it is shown. */

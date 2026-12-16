@@ -1,6 +1,8 @@
 package com.swordfish.lemuroid.app.shared.translate
 
+import android.content.Context
 import android.graphics.Bitmap
+import com.google.mlkit.common.sdkinternal.MlKitContext
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
@@ -29,10 +31,13 @@ object ScreenOcr {
 
     /** Returns the text blocks of the picture (a dialog or a menu entry each), top to bottom. */
     suspend fun recognize(
+        context: Context,
         bitmap: Bitmap,
         script: OcrScript,
     ): List<String> =
         suspendCancellableCoroutine { continuation ->
+            // The game runs in its own process: make sure ML Kit is initialized there.
+            MlKitContext.initializeIfNeeded(context.applicationContext)
             recognizer(script)
                 .process(InputImage.fromBitmap(bitmap, 0))
                 .addOnSuccessListener { result ->

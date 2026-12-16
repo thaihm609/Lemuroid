@@ -109,6 +109,8 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                 HapticFeedbackMode.PRESS_RELEASE -> HapticFeedbackType.PRESS_RELEASE
             }
 
+        val viewportPosition = remember { mutableStateOf<Rect?>(null) }
+
         PadKit(
             modifier = Modifier.fillMaxSize(),
             onInputEvents = { viewModel.handleVirtualInputEvent(it) },
@@ -120,8 +122,6 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             val lifecycle = LocalLifecycleOwner.current
 
             val fullScreenPosition = remember { mutableStateOf<Rect?>(null) }
-            val viewportPosition = remember { mutableStateOf<Rect?>(null) }
-
             AndroidView(
                 modifier =
                     Modifier
@@ -206,7 +206,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             }
         }
 
-        GameQuickActions(viewModel)
+        GameQuickActions(viewModel, viewportPosition.value, isLandscape)
 
         val isLoading =
             viewModel.loadingState

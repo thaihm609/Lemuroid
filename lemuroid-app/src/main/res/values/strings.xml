@@ -302,4 +302,10 @@
     <string name="game_menu_translate_summary">Show a live translation of the on-screen text.</string>
     <string name="settings_title_translate_tv_enabled">Translate screen</string>
 
+    <string name="game_menu_shortcut_translate">Translate button</string>
+    <string name="game_menu_shortcut_fast_forward">Fast-forward button</string>
+    <string name="game_menu_shortcut_save">Quick save button</string>
+    <string name="game_menu_shortcut_load">Quick load button</string>
+    <string name="game_shortcut_save_description">Quick save</string>
+    <string name="game_shortcut_load_description">Quick load</string>
 </resources>

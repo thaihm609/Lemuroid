@@ -107,7 +107,7 @@ class ScreenTranslator(
             val bitmap =
                 view.takeScreenshot(OCR_RESOLUTION, 2)
                     ?: throw TranslationException(TranslationException.Kind.NO_IMAGE)
-            val paragraphs = ScreenOcr.recognize(bitmap, preferences.script)
+            val paragraphs = ScreenOcr.recognize(appContext, bitmap, preferences.script)
             if (paragraphs.isEmpty()) throw TranslationException(TranslationException.Kind.NO_TEXT)
 
             if (showProgress) mutableState.value = TranslationUiState.Working(R.string.translate_translating)
