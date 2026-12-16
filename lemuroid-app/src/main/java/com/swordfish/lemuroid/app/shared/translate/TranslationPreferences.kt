@@ -7,6 +7,7 @@ import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 enum class TranslationProvider(val id: String) {
     GOOGLE("google"),
     DEEPL("deepl"),
+    GEMINI("gemini"),
     ;
 
     companion object {
@@ -63,6 +64,13 @@ class TranslationPreferences(private val context: Context) {
 
     val apiKey: String
         get() = prefs.getString(key(R.string.pref_key_translate_api_key), "").orEmpty().trim()
+
+    val geminiModel: String
+        get() = GeminiTranslator.effectiveModel(prefs.getString(key(R.string.pref_key_translate_gemini_model), null))
+
+    /** Gemini reads the screenshot itself instead of using on-device text recognition. */
+    val aiVision: Boolean
+        get() = prefs.getBoolean(key(R.string.pref_key_translate_ai_vision), true)
 
     val target: TranslationTarget
         get() = TranslationTarget.fromCode(prefs.getString(key(R.string.pref_key_translate_target), null))

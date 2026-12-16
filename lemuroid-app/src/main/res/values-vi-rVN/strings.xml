@@ -226,4 +226,9 @@
     <string name="game_menu_shortcut_load">Nút tải nhanh</string>
     <string name="game_shortcut_save_description">Lưu nhanh</string>
     <string name="game_shortcut_load_description">Tải nhanh</string>
+    <string name="settings_title_translate_gemini_model">Model Gemini</string>
+    <string name="settings_description_translate_gemini_model">Dùng khi chọn dịch vụ Google Gemini. Lấy key miễn phí tại aistudio.google.com.</string>
+    <string name="settings_title_translate_ai_vision">AI tự đọc chữ từ ảnh</string>
+    <string name="settings_description_translate_ai_vision">Gemini đọc thẳng ảnh và dịch theo ngữ cảnh nên câu văn tự nhiên hơn, đọc được cả font khó. Mỗi lần dịch gửi một ảnh màn hình tới Google.</string>
+    <string name="translate_ai_reading">AI đang đọc và dịch…</string>
 </resources>

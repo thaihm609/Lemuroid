@@ -27,6 +27,8 @@
     <string name="pref_key_translate_show_fast_forward_button" translatable="false">translate_show_fast_forward_button</string>
     <string name="pref_key_shortcut_save_button" translatable="false">shortcut_save_button</string>
     <string name="pref_key_shortcut_load_button" translatable="false">shortcut_load_button</string>
+    <string name="pref_key_translate_gemini_model" translatable="false">translate_gemini_model</string>
+    <string name="pref_key_translate_ai_vision" translatable="false">translate_ai_vision</string>
     <string name="pref_key_translate_provider" translatable="false">translate_provider</string>
     <string name="pref_key_translate_api_key" translatable="false">translate_api_key</string>
     <string name="pref_key_translate_target" translatable="false">translate_target</string>
@@ -45,11 +47,13 @@
     <string-array translatable="false" name="pref_key_translate_provider_values">
         <item>google</item>
         <item>deepl</item>
+        <item>gemini</item>
     </string-array>
 
     <string-array translatable="false" name="pref_key_translate_provider_display_names">
         <item>Google Cloud Translation</item>
         <item>DeepL</item>
+        <item>AI: Google Gemini</item>
     </string-array>
 
     <string-array translatable="false" name="pref_key_translate_target_values">

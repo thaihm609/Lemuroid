@@ -34,13 +34,18 @@ object TextTranslator {
         provider: TranslationProvider,
         target: TranslationTarget,
         apiKey: String,
+        geminiModel: String = GeminiTranslator.DEFAULT_MODEL,
     ): List<String> {
         if (apiKey.isBlank()) throw TranslationException(TranslationException.Kind.MISSING_KEY)
         if (texts.isEmpty()) return emptyList()
+        if (provider == TranslationProvider.GEMINI) {
+            return GeminiTranslator.translateTexts(texts, target, apiKey, geminiModel)
+        }
         return withContext(Dispatchers.IO) {
             when (provider) {
                 TranslationProvider.GOOGLE -> google(texts, target, apiKey)
                 TranslationProvider.DEEPL -> deepL(texts, target, apiKey)
+                TranslationProvider.GEMINI -> emptyList()
             }
         }
     }

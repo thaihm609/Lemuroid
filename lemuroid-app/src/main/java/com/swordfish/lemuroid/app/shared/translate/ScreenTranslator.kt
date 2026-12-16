@@ -107,6 +107,12 @@ class ScreenTranslator(
             val bitmap =
                 view.takeScreenshot(OCR_RESOLUTION, 2)
                     ?: throw TranslationException(TranslationException.Kind.NO_IMAGE)
+            if (provider == TranslationProvider.GEMINI && preferences.aiVision) {
+                if (showProgress) mutableState.value = TranslationUiState.Working(R.string.translate_ai_reading)
+                val items = GeminiTranslator.translateImage(bitmap, target, apiKey, preferences.geminiModel)
+                mutableState.value = TranslationUiState.Result(items)
+                return
+            }
             val paragraphs = ScreenOcr.recognize(appContext, bitmap, preferences.script)
             if (paragraphs.isEmpty()) throw TranslationException(TranslationException.Kind.NO_TEXT)
 
@@ -115,7 +121,7 @@ class ScreenTranslator(
 
             val missing = paragraphs.filter { synchronized(cache) { cache[cacheKey(it)] } == null }.distinct()
             if (missing.isNotEmpty()) {
-                val results = TextTranslator.translate(missing, provider, target, apiKey)
+                val results = TextTranslator.translate(missing, provider, target, apiKey, preferences.geminiModel)
                 synchronized(cache) {
                     missing.zip(results).forEach { (text, translated) -> cache[cacheKey(text)] = translated }
                 }

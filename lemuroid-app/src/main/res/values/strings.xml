@@ -308,4 +308,9 @@
     <string name="game_menu_shortcut_load">Quick load button</string>
     <string name="game_shortcut_save_description">Quick save</string>
     <string name="game_shortcut_load_description">Quick load</string>
+    <string name="settings_title_translate_gemini_model">Gemini model</string>
+    <string name="settings_description_translate_gemini_model">Used when the service is Google Gemini. Get a free key at aistudio.google.com.</string>
+    <string name="settings_title_translate_ai_vision">AI reads the text from the screenshot</string>
+    <string name="settings_description_translate_ai_vision">Gemini reads the picture and translates with context, so it sounds more natural and handles stylised fonts. Each translation sends one screenshot to Google.</string>
+    <string name="translate_ai_reading">AI is reading and translating…</string>
 </resources>
