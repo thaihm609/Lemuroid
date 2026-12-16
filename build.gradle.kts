@@ -38,9 +38,9 @@ allprojects {
                 "com.google.android.gms" -> {
                     // ML Kit (text recognition) needs the versions it was published with,
                     // including the Play Services base libraries it builds on.
+                    val mlKitBase = setOf("play-services-base", "play-services-basement", "play-services-tasks")
                     val mlKitRelated =
-                        requested.name.startsWith("play-services-mlkit") ||
-                            requested.name in setOf("play-services-base", "play-services-basement", "play-services-tasks")
+                        requested.name.startsWith("play-services-mlkit") || requested.name in mlKitBase
                     if (!mlKitRelated) useVersion(deps.versions.gms)
                 }
                 "org.jetbrains.kotlin" -> {

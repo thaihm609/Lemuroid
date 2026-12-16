@@ -192,7 +192,12 @@ fun GameMenuHomeScreen(
             )
         }
 
-        ShortcutSwitch(R.string.game_menu_shortcut_translate, Icons.Default.Translate, R.string.pref_key_translate_show_button, true)
+        ShortcutSwitch(
+            R.string.game_menu_shortcut_translate,
+            Icons.Default.Translate,
+            R.string.pref_key_translate_show_button,
+            true,
+        )
         if (gameMenuRequest.fastForwardSupported) {
             ShortcutSwitch(
                 R.string.game_menu_shortcut_fast_forward,
@@ -202,8 +207,18 @@ fun GameMenuHomeScreen(
             )
         }
         if (gameMenuRequest.coreConfig.statesSupported) {
-            ShortcutSwitch(R.string.game_menu_shortcut_save, Icons.Default.Save, R.string.pref_key_shortcut_save_button, false)
-            ShortcutSwitch(R.string.game_menu_shortcut_load, Icons.Default.Restore, R.string.pref_key_shortcut_load_button, false)
+            ShortcutSwitch(
+                R.string.game_menu_shortcut_save,
+                Icons.Default.Save,
+                R.string.pref_key_shortcut_save_button,
+                false,
+            )
+            ShortcutSwitch(
+                R.string.game_menu_shortcut_load,
+                Icons.Default.Restore,
+                R.string.pref_key_shortcut_load_button,
+                false,
+            )
         }
     }
 }
