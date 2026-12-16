@@ -11,6 +11,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.fredporciuncula.flow.preferences.FlowSharedPreferences
+import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.game.GameService
 import com.swordfish.lemuroid.app.mobile.feature.settings.SettingsManager
 import com.swordfish.lemuroid.app.shared.game.viewmodel.GameViewModelInput
@@ -23,6 +25,8 @@ import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
+import com.swordfish.lemuroid.app.shared.translate.ScreenTranslator
+import com.swordfish.lemuroid.app.shared.translate.TranslationUiState
 import com.swordfish.lemuroid.common.longAnimationDuration
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
 import com.swordfish.lemuroid.lib.core.CoreVariablesManager
@@ -38,9 +42,14 @@ import com.swordfish.touchinput.radial.sensors.TiltConfiguration
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import gg.padkit.inputevents.InputEvent
 import gg.padkit.inputstate.InputState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -50,7 +59,7 @@ class BaseGameScreenViewModel(
     settingsManager: SettingsManager,
     inputDeviceManager: InputDeviceManager,
     controllerConfigsManager: ControllerConfigsManager,
-    system: GameSystem,
+    private val system: GameSystem,
     systemCoreConfig: SystemCoreConfig,
     sharedPreferences: SharedPreferences,
     savesManager: SavesManager,
@@ -143,6 +152,12 @@ class BaseGameScreenViewModel(
         )
 
     val loadingState = MutableStateFlow(false)
+
+    private val flowPreferences = FlowSharedPreferences(sharedPreferences)
+    private val translator = ScreenTranslator(appContext, viewModelScope)
+    private var autoTranslateJob: Job? = null
+    private val translateSettingsRefresh = MutableStateFlow(0)
+    private val fastForwardActive = MutableStateFlow(false)
 
     private inline fun withLoading(block: () -> Unit) {
         loadingState.value = true
@@ -268,10 +283,73 @@ class BaseGameScreenViewModel(
     }
 
     fun toggleFastForward() {
-        Timber.d("Loading quick save")
-        retroGameView.retroGameView?.apply {
-            frameSpeed = if (frameSpeed == 1) 2 else 1
+        val current = (retroGameView.retroGameView?.frameSpeed ?: 1) > 1
+        setFastForward(!current)
+    }
+
+    fun setFastForward(enabled: Boolean) {
+        retroGameView.retroGameView?.frameSpeed = if (enabled) 2 else 1
+        fastForwardActive.value = enabled
+    }
+
+    fun isFastForwardActive(): Flow<Boolean> = fastForwardActive
+
+    fun isFastForwardButtonVisible(): Flow<Boolean> {
+        if (!system.fastForwardSupport) return MutableStateFlow(false)
+        return booleanPreference(R.string.pref_key_translate_show_fast_forward_button, true)
+    }
+
+    fun isTranslateButtonVisible(): Flow<Boolean> {
+        return booleanPreference(R.string.pref_key_translate_show_button, true)
+    }
+
+    fun getTranslationState(): StateFlow<TranslationUiState> = translator.state
+
+    /** Phone button: translates the current screen, or closes the translation when it is shown. */
+    fun toggleTranslation() {
+        if (translator.state.value !is TranslationUiState.Idle) {
+            translator.dismiss()
+            return
         }
+        val view = retroGameView.retroGameView ?: return
+        translator.translateOnce(view)
+    }
+
+    fun dismissTranslation() {
+        translator.dismiss()
+    }
+
+    /** TV: translation switched on in the game menu. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun isTvTranslateEnabled(): Flow<Boolean> {
+        return translateSettingsRefresh
+            .flatMapLatest { booleanPreference(R.string.pref_key_translate_tv_enabled, false) }
+            .distinctUntilChanged()
+    }
+
+    /** Called when the game menu closes, in case its settings changed. */
+    fun refreshTranslateSettings() {
+        translateSettingsRefresh.value += 1
+    }
+
+    fun setAutoTranslate(enabled: Boolean) {
+        autoTranslateJob?.cancel()
+        autoTranslateJob = null
+        if (!enabled) {
+            translator.dismiss()
+            return
+        }
+        autoTranslateJob =
+            viewModelScope.launch {
+                translator.runAuto { retroGameView.retroGameView }
+            }
+    }
+
+    private fun booleanPreference(
+        keyId: Int,
+        default: Boolean,
+    ): Flow<Boolean> {
+        return flowPreferences.getBoolean(appContext.getString(keyId), default).asFlow()
     }
 
     suspend fun reset() =

@@ -206,6 +206,8 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             }
         }
 
+        GameQuickActions(viewModel)
+
         val isLoading =
             viewModel.loadingState
                 .collectAsState(true)

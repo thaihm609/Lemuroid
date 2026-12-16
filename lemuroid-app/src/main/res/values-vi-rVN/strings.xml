@@ -191,4 +191,33 @@
     <string name="save_transfer_no_picker">Không có ứng dụng chọn file</string>
     <string name="save_transfer_permission_denied">Cần cấp quyền truy cập bộ nhớ</string>
     <string name="shortcut_binding_update_description_single_or_combo">Bấm 1 phím trên \"%1$s\" để dùng riêng phím đó, hoặc bấm lần lượt 2 phím khác nhau để tạo tổ hợp</string>
+
+    <!-- Dịch trong game -->
+    <string name="settings_category_translate">Dịch</string>
+    <string name="settings_title_translate_show_button">Nút dịch trong game</string>
+    <string name="settings_description_translate_show_button">Hiện nút trên màn hình game để dịch chữ đang hiển thị (điện thoại, máy tính bảng).</string>
+    <string name="settings_title_translate_show_fast_forward_button">Nút tăng tốc trong game</string>
+    <string name="settings_description_translate_show_fast_forward_button">Hiện nút trên màn hình game để tăng tốc độ game (điện thoại, máy tính bảng).</string>
+    <string name="settings_title_translate_provider">Dịch vụ dịch</string>
+    <string name="settings_title_translate_api_key">API key</string>
+    <string name="settings_description_translate_api_key">Key Google Cloud Translation hoặc DeepL của riêng bạn. Chỉ lưu trên thiết bị này.</string>
+    <string name="settings_title_translate_target">Dịch sang</string>
+    <string name="settings_title_translate_source">Ngôn ngữ chữ trong game</string>
+    <string name="settings_description_translate_note">Chữ được nhận diện ngay trên máy. Chỉ đoạn chữ nhận diện được (không phải hình ảnh) mới được gửi tới dịch vụ dịch.</string>
+    <string name="translate_source_latin">Chữ Latinh (Anh, Pháp, Việt…)</string>
+    <string name="translate_button_description">Dịch màn hình</string>
+    <string name="fast_forward_button_description">Tăng tốc</string>
+    <string name="translate_title">Bản dịch</string>
+    <string name="translate_reading_text">Đang nhận diện chữ…</string>
+    <string name="translate_translating">Đang dịch…</string>
+    <string name="translate_close">Đóng</string>
+    <string name="translate_error_missing_key">Chưa nhập API key. Vào Cài đặt → Dịch để nhập.</string>
+    <string name="translate_error_no_image">Không chụp được màn hình.</string>
+    <string name="translate_error_no_text">Không thấy chữ nào trên màn hình.</string>
+    <string name="translate_error_bad_response">Dịch vụ dịch trả về dữ liệu không hợp lệ.</string>
+    <string name="translate_error_generic">Dịch thất bại: %1$s</string>
+    <string name="game_menu_translate">Dịch màn hình</string>
+    <string name="game_menu_translate_summary">Hiện bản dịch trực tiếp của chữ trên màn hình.</string>
+    <string name="settings_title_translate_tv_enabled">Dịch màn hình</string>
+
 </resources>

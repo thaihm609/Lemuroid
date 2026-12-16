@@ -53,6 +53,45 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="@string/settings_category_translate"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:key="@string/pref_key_translate_provider"
+            android:title="@string/settings_title_translate_provider"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            android:entries="@array/pref_key_translate_provider_display_names"
+            app:entryValues="@array/pref_key_translate_provider_values"
+            android:defaultValue="google"/>
+
+        <EditTextPreference
+            android:key="@string/pref_key_translate_api_key"
+            android:title="@string/settings_title_translate_api_key"
+            android:summary="@string/settings_description_translate_api_key"
+            app:iconSpaceReserved="false"/>
+
+        <ListPreference
+            android:key="@string/pref_key_translate_target"
+            android:title="@string/settings_title_translate_target"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            android:entries="@array/pref_key_translate_target_display_names"
+            app:entryValues="@array/pref_key_translate_target_values"
+            android:defaultValue="vi"/>
+
+        <ListPreference
+            android:key="@string/pref_key_translate_source"
+            android:title="@string/settings_title_translate_source"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true"
+            android:entries="@array/pref_key_translate_source_display_names"
+            app:entryValues="@array/pref_key_translate_source_values"
+            android:defaultValue="latin"/>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/settings_category_input"
         app:iconSpaceReserved="false">
 
