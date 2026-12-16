@@ -230,6 +230,28 @@ class BaseGameScreenViewModel(
 
     fun resetTouchControls() {
         touchControls.resetTouchControls()
+        resetShortcutPositions()
+    }
+
+    private fun shortcutPositionKey(landscape: Boolean) =
+        if (landscape) "shortcut_position_landscape" else "shortcut_position_portrait"
+
+    /** Saved place of the shortcut buttons as "x,y" in fractions of the screen, or empty for the default place. */
+    fun getShortcutPosition(landscape: Boolean): Flow<String> {
+        return flowPreferences.getString(shortcutPositionKey(landscape), "").asFlow()
+    }
+
+    fun saveShortcutPosition(
+        landscape: Boolean,
+        x: Float,
+        y: Float,
+    ) {
+        flowPreferences.getString(shortcutPositionKey(landscape), "").set("$x,$y")
+    }
+
+    private fun resetShortcutPositions() {
+        flowPreferences.getString(shortcutPositionKey(true), "").set("")
+        flowPreferences.getString(shortcutPositionKey(false), "").set("")
     }
 
     fun onScreenOrientationChanged(orientation: TouchControllerSettingsManager.Orientation) {
