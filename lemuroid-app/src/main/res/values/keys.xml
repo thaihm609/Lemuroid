@@ -23,6 +23,18 @@
     <string name="pref_key_allow_direct_game_load" translatable="false">allow_direct_game_load</string>
     <string name="pref_key_enable_immersive_mode" translatable="false">enable_immersive_mode</string>
 
+    <string name="pref_key_translate_show_button" translatable="false">translate_show_button</string>
+    <string name="pref_key_translate_show_fast_forward_button" translatable="false">translate_show_fast_forward_button</string>
+    <string name="pref_key_shortcut_save_button" translatable="false">shortcut_save_button</string>
+    <string name="pref_key_shortcut_load_button" translatable="false">shortcut_load_button</string>
+    <string name="pref_key_translate_gemini_model" translatable="false">translate_gemini_model</string>
+    <string name="pref_key_translate_ai_vision" translatable="false">translate_ai_vision</string>
+    <string name="pref_key_translate_provider" translatable="false">translate_provider</string>
+    <string name="pref_key_translate_api_key" translatable="false">translate_api_key</string>
+    <string name="pref_key_translate_target" translatable="false">translate_target</string>
+    <string name="pref_key_translate_source" translatable="false">translate_source</string>
+    <string name="pref_key_translate_tv_enabled" translatable="false">translate_tv_enabled</string>
+
     <string name="pref_key_save_sync_auto" translatable="false">save_sync_auto</string>
     <string name="pref_key_save_sync_enable" translatable="false">save_sync_enable</string>
     <string name="pref_key_save_sync_configure" translatable="false">save_sync_configure</string>
@@ -31,6 +43,68 @@
     <string name="pref_key_shader_filter" translatable="false">shader_filter_0</string>
     <string name="pref_key_hd_mode" translatable="false">hd_mode</string>
     <string name="pref_key_viewport_alignment" translatable="false">viewport_alignment</string>
+
+    <string-array translatable="false" name="pref_key_translate_provider_values">
+        <item>google</item>
+        <item>deepl</item>
+        <item>gemini</item>
+        <item>offline</item>
+    </string-array>
+
+    <string-array translatable="false" name="pref_key_translate_provider_display_names">
+        <item>Google Cloud Translation</item>
+        <item>DeepL</item>
+        <item>AI: Google Gemini</item>
+        <item>Offline (on device)</item>
+    </string-array>
+
+    <string-array translatable="false" name="pref_key_translate_target_values">
+        <item>vi</item>
+        <item>en</item>
+        <item>ja</item>
+        <item>zh-CN</item>
+        <item>zh-TW</item>
+        <item>ko</item>
+        <item>fr</item>
+        <item>de</item>
+        <item>es</item>
+        <item>it</item>
+        <item>pt</item>
+        <item>ru</item>
+        <item>th</item>
+        <item>id</item>
+    </string-array>
+
+    <string-array translatable="false" name="pref_key_translate_target_display_names">
+        <item>Tiếng Việt</item>
+        <item>English</item>
+        <item>日本語</item>
+        <item>简体中文</item>
+        <item>繁體中文</item>
+        <item>한국어</item>
+        <item>Français</item>
+        <item>Deutsch</item>
+        <item>Español</item>
+        <item>Italiano</item>
+        <item>Português</item>
+        <item>Русский</item>
+        <item>ไทย</item>
+        <item>Bahasa Indonesia</item>
+    </string-array>
+
+    <string-array translatable="false" name="pref_key_translate_source_values">
+        <item>latin</item>
+        <item>japanese</item>
+        <item>chinese</item>
+        <item>korean</item>
+    </string-array>
+
+    <string-array translatable="false" name="pref_key_translate_source_display_names">
+        <item>@string/translate_source_latin</item>
+        <item>日本語</item>
+        <item>中文</item>
+        <item>한국어</item>
+    </string-array>
 
     <string-array translatable="false" name="pref_key_haptic_feedback_mode_values">
         <item>none</item>

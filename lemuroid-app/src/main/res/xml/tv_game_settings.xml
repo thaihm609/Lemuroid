@@ -33,6 +33,13 @@
         android:title="@string/game_menu_fast_forward"
         app:icon="@drawable/ic_menu_fast_forward"/>
 
+    <SwitchPreference
+        android:key="@string/pref_key_translate_tv_enabled"
+        android:title="@string/game_menu_translate"
+        android:summary="@string/game_menu_translate_summary"
+        android:defaultValue="false"
+        app:icon="@drawable/ic_menu_translate"/>
+
     <ListPreference
         android:key="pref_game_section_change_disk"
         android:title="@string/game_menu_change_disk_button"

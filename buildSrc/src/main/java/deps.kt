@@ -128,6 +128,13 @@ object deps {
             const val serialization = "org.jetbrains.kotlinx:kotlinx-serialization-core:${versions.serialization}"
             const val serializationJson = "org.jetbrains.kotlinx:kotlinx-serialization-json:${versions.serialization}"
         }
+        object mlkit {
+            const val textLatin = "com.google.mlkit:text-recognition:16.0.1"
+            const val textJapanese = "com.google.mlkit:text-recognition-japanese:16.0.0"
+            const val textChinese = "com.google.mlkit:text-recognition-chinese:16.0.0"
+            const val textKorean = "com.google.mlkit:text-recognition-korean:16.0.0"
+            const val translate = "com.google.mlkit:translate:17.0.3"
+        }
         object play {
             const val review = "com.google.android.play:review:2.0.0"
             const val reviewKtx = "com.google.android.play:review-ktx:2.0.0"
