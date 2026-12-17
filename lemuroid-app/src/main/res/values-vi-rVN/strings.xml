@@ -231,4 +231,15 @@
     <string name="settings_title_translate_ai_vision">AI tự đọc chữ từ ảnh</string>
     <string name="settings_description_translate_ai_vision">Gemini đọc thẳng ảnh và dịch theo ngữ cảnh nên câu văn tự nhiên hơn, đọc được cả font khó. Mỗi lần dịch gửi một ảnh màn hình tới Google.</string>
     <string name="translate_ai_reading">AI đang đọc và dịch…</string>
+    <string name="translate_edit">Sửa dòng này</string>
+    <string name="translate_edit_original">Chữ gốc trong game</string>
+    <string name="translate_edit_translation">Bản dịch</string>
+    <string name="translate_edit_hint">Sửa chữ gốc nếu app đọc sai, rồi bấm Dịch lại. Lần sau gặp đúng chỗ đọc sai này, app tự sửa. Nếu bạn tự sửa bản dịch, câu này được lưu vào từ điển.</string>
+    <string name="translate_edit_retranslate">Dịch lại</string>
+    <string name="translate_edit_save">Lưu</string>
+    <string name="translate_edit_cancel">Huỷ</string>
+    <string name="translate_glossary_title">Từ điển dịch</string>
+    <string name="translate_glossary_empty">Chưa có từ nào. Dùng nút bút chì trên dòng đã dịch để thêm.</string>
+    <string name="translate_glossary_fixes">Chữ đọc sai đã sửa</string>
+    <string name="translate_glossary_delete">Xoá</string>
 </resources>

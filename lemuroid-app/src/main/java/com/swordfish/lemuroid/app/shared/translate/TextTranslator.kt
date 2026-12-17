@@ -35,11 +35,12 @@ object TextTranslator {
         target: TranslationTarget,
         apiKey: String,
         geminiModel: String = GeminiTranslator.DEFAULT_MODEL,
+        glossary: List<GlossaryEntry> = emptyList(),
     ): List<String> {
         if (apiKey.isBlank()) throw TranslationException(TranslationException.Kind.MISSING_KEY)
         if (texts.isEmpty()) return emptyList()
         if (provider == TranslationProvider.GEMINI) {
-            return GeminiTranslator.translateTexts(texts, target, apiKey, geminiModel)
+            return GeminiTranslator.translateTexts(texts, target, apiKey, geminiModel, glossary)
         }
         return withContext(Dispatchers.IO) {
             when (provider) {

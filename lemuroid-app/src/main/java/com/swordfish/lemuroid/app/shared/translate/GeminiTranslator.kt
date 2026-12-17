@@ -43,10 +43,11 @@ object GeminiTranslator {
         target: TranslationTarget,
         apiKey: String,
         model: String,
+        glossary: List<GlossaryEntry> = emptyList(),
     ): List<TranslatedItem> {
         if (apiKey.isBlank()) throw TranslationException(TranslationException.Kind.MISSING_KEY)
         return withContext(Dispatchers.IO) {
-            val reply = send(apiKey, model, systemPrompt(target), IMAGE_PROMPT, png(bitmap))
+            val reply = send(apiKey, model, systemPrompt(target, glossary), IMAGE_PROMPT, png(bitmap))
             val array = parse(reply) as? JSONArray ?: throw TranslationException(TranslationException.Kind.BAD_RESPONSE)
             val items =
                 (0 until array.length()).mapNotNull { index ->
@@ -66,6 +67,7 @@ object GeminiTranslator {
         target: TranslationTarget,
         apiKey: String,
         model: String,
+        glossary: List<GlossaryEntry> = emptyList(),
     ): List<String> {
         if (apiKey.isBlank()) throw TranslationException(TranslationException.Kind.MISSING_KEY)
         if (texts.isEmpty()) return emptyList()
@@ -75,20 +77,29 @@ object GeminiTranslator {
                     "and may contain recognition mistakes: fix obvious ones using the context. " +
                     "Reply with only a JSON array of strings with exactly ${texts.size} items, in the same order.\n\n" +
                     JSONArray(texts).toString()
-            val reply = send(apiKey, model, systemPrompt(target), prompt, null)
+            val reply = send(apiKey, model, systemPrompt(target, glossary), prompt, null)
             val array = parse(reply) as? JSONArray ?: throw TranslationException(TranslationException.Kind.BAD_RESPONSE)
             if (array.length() != texts.size) throw TranslationException(TranslationException.Kind.BAD_RESPONSE)
             (0 until array.length()).map { array.optString(it) }
         }
     }
 
-    private fun systemPrompt(target: TranslationTarget): String =
+    private fun systemPrompt(
+        target: TranslationTarget,
+        glossary: List<GlossaryEntry>,
+    ): String =
         "You are a professional video game localizer. Translate game text into language code ${target.code}. " +
             "Write natural, fluent text a native player would enjoy: keep each character's tone and personality, " +
             "keep jokes and exclamations lively, and keep menu and item labels short. " +
             "Keep character names and place names unchanged. " +
             "Keep control codes, placeholders and numbers (%s, {0}, <name>, \\n) exactly as they are. " +
-            "Never explain anything and never add text that is not in the game."
+            "Never explain anything and never add text that is not in the game." +
+            if (glossary.isEmpty()) {
+                ""
+            } else {
+                "\n\nGlossary written by the player. Always use these translations:\n" +
+                    glossary.take(80).joinToString("\n") { "- ${it.source} => ${it.translation}" }
+            }
 
     private fun send(
         apiKey: String,

@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.shared.game.BaseGameScreenViewModel
+import com.swordfish.lemuroid.app.shared.translate.TranslatedItem
 import com.swordfish.lemuroid.app.shared.translate.TranslationOverlay
 import com.swordfish.lemuroid.app.shared.translate.TranslationUiState
 
@@ -182,11 +183,14 @@ fun GameQuickActions(
                     .fillMaxWidth()
                     .widthIn(max = 560.dp)
             }
+        var editing by remember { mutableStateOf<TranslatedItem?>(null) }
         TranslationOverlay(
             state = translationState,
             onDismiss = { viewModel.dismissTranslation() },
+            onEdit = { editing = it },
             modifier = cardModifier,
         )
+        editing?.let { TranslationEditDialog(viewModel, it) { editing = null } }
     }
 }
 

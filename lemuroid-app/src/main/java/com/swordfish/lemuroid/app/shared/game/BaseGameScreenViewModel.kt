@@ -26,6 +26,7 @@ import com.swordfish.lemuroid.app.shared.rumble.RumbleManager
 import com.swordfish.lemuroid.app.shared.settings.ControllerConfigsManager
 import com.swordfish.lemuroid.app.shared.settings.HapticFeedbackMode
 import com.swordfish.lemuroid.app.shared.translate.ScreenTranslator
+import com.swordfish.lemuroid.app.shared.translate.TranslatedItem
 import com.swordfish.lemuroid.app.shared.translate.TranslationUiState
 import com.swordfish.lemuroid.common.longAnimationDuration
 import com.swordfish.lemuroid.lib.controller.ControllerConfig
@@ -332,6 +333,15 @@ class BaseGameScreenViewModel(
     fun isQuickLoadButtonVisible(): Flow<Boolean> {
         return booleanPreference(R.string.pref_key_shortcut_load_button, false)
     }
+
+    suspend fun retranslate(text: String): String = translator.retranslate(text)
+
+    fun correctTranslation(
+        item: TranslatedItem,
+        original: String,
+        translated: String,
+        pinTranslation: Boolean,
+    ) = translator.correct(item, original, translated, pinTranslation)
 
     fun getTranslationState(): StateFlow<TranslationUiState> = translator.state
 

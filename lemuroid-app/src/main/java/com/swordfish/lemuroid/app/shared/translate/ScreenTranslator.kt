@@ -41,6 +41,7 @@ class ScreenTranslator(
     private val scope: CoroutineScope,
 ) {
     private val preferences = TranslationPreferences(appContext)
+    private val glossary = TranslationGlossary(appContext)
 
     private val mutableState = MutableStateFlow<TranslationUiState>(TranslationUiState.Idle)
     val state: StateFlow<TranslationUiState> = mutableState
@@ -58,6 +59,40 @@ class ScreenTranslator(
             scope.launch {
                 translateFrame(view, showProgress = true)
             }
+    }
+
+    /** Translates one line again (the player corrected the original text). */
+    suspend fun retranslate(text: String): String {
+        val fixed = glossary.fix(text)
+        glossary.exact(fixed)?.let { return it }
+        val apiKey = preferences.apiKey
+        return TextTranslator.translate(
+            listOf(fixed),
+            preferences.provider,
+            preferences.target,
+            apiKey,
+            preferences.geminiModel,
+            glossary.entries(),
+        ).first()
+    }
+
+    /** The player corrected a line: [original] may have been misread, [translated] may be reworded. */
+    fun correct(
+        item: TranslatedItem,
+        original: String,
+        translated: String,
+        pinTranslation: Boolean,
+    ) {
+        val newOriginal = original.trim()
+        val newTranslated = translated.trim()
+        val current = mutableState.value as? TranslationUiState.Result ?: return
+        if (newOriginal.isEmpty() || newTranslated.isEmpty()) return
+        glossary.addFix(item.original, newOriginal)
+        if (pinTranslation) glossary.upsert(newOriginal, newTranslated)
+        mutableState.value =
+            TranslationUiState.Result(
+                current.items.map { if (it == item) TranslatedItem(newOriginal, newTranslated) else it },
+            )
     }
 
     fun dismiss() {
@@ -109,19 +144,28 @@ class ScreenTranslator(
                     ?: throw TranslationException(TranslationException.Kind.NO_IMAGE)
             if (provider == TranslationProvider.GEMINI && preferences.aiVision) {
                 if (showProgress) mutableState.value = TranslationUiState.Working(R.string.translate_ai_reading)
-                val items = GeminiTranslator.translateImage(bitmap, target, apiKey, preferences.geminiModel)
-                mutableState.value = TranslationUiState.Result(items)
+                val items =
+                    GeminiTranslator.translateImage(bitmap, target, apiKey, preferences.geminiModel, glossary.entries())
+                mutableState.value =
+                    TranslationUiState.Result(
+                        items.map {
+                            val original = glossary.fix(it.original)
+                            TranslatedItem(original, glossary.exact(original) ?: it.translated)
+                        },
+                    )
                 return
             }
-            val paragraphs = ScreenOcr.recognize(appContext, bitmap, preferences.script)
+            val paragraphs =
+                ScreenOcr.recognize(appContext, bitmap, preferences.script).map { glossary.fix(it) }.distinct()
             if (paragraphs.isEmpty()) throw TranslationException(TranslationException.Kind.NO_TEXT)
 
             if (showProgress) mutableState.value = TranslationUiState.Working(R.string.translate_translating)
             fun cacheKey(text: String) = "${provider.id}|${target.code}|$text"
 
-            val missing = paragraphs.filter { synchronized(cache) { cache[cacheKey(it)] } == null }.distinct()
+            val missing =
+                paragraphs.filter { glossary.exact(it) == null && synchronized(cache) { cache[cacheKey(it)] } == null }
             if (missing.isNotEmpty()) {
-                val results = TextTranslator.translate(missing, provider, target, apiKey, preferences.geminiModel)
+                val results = TextTranslator.translate(missing, provider, target, apiKey, preferences.geminiModel, glossary.entries())
                 synchronized(cache) {
                     missing.zip(results).forEach { (text, translated) -> cache[cacheKey(text)] = translated }
                 }
@@ -129,7 +173,7 @@ class ScreenTranslator(
 
             val items =
                 paragraphs.map { text ->
-                    TranslatedItem(text, synchronized(cache) { cache[cacheKey(text)] } ?: text)
+                    TranslatedItem(text, glossary.exact(text) ?: synchronized(cache) { cache[cacheKey(text)] } ?: text)
                 }
             mutableState.value = TranslationUiState.Result(items)
         } catch (e: CancellationException) {

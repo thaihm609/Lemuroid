@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +37,7 @@ fun TranslationOverlay(
     state: TranslationUiState,
     modifier: Modifier = Modifier,
     onDismiss: (() -> Unit)? = null,
+    onEdit: ((TranslatedItem) -> Unit)? = null,
     largeText: Boolean = false,
     maxHeight: androidx.compose.ui.unit.Dp = 220.dp,
 ) {
@@ -103,18 +105,32 @@ fun TranslationOverlay(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     state.items.forEach { item ->
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = item.translated,
-                                color = Color.White,
-                                fontSize = textSize,
-                                fontWeight = FontWeight.Medium,
-                            )
-                            Text(
-                                text = item.original,
-                                color = Color.White.copy(alpha = 0.55f),
-                                fontSize = originalSize,
-                            )
+                        Row(verticalAlignment = Alignment.Top) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = item.translated,
+                                    color = Color.White,
+                                    fontSize = textSize,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                                Text(
+                                    text = item.original,
+                                    color = Color.White.copy(alpha = 0.55f),
+                                    fontSize = originalSize,
+                                )
+                            }
+                            if (onEdit != null) {
+                                IconButton(onClick = { onEdit(item) }, modifier = Modifier.size(32.dp)) {
+                                    Icon(
+                                        imageVector = Icons.Default.Edit,
+                                        contentDescription = stringResource(R.string.translate_edit),
+                                        tint = Color.White.copy(alpha = 0.7f),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
