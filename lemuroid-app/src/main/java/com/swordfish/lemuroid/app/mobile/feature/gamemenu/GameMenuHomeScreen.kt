@@ -1,15 +1,21 @@
 package com.swordfish.lemuroid.app.mobile.feature.gamemenu
 
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
@@ -21,6 +27,7 @@ import com.swordfish.lemuroid.app.shared.GameMenuContract
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsList
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsMenuLink
 import com.swordfish.lemuroid.app.utils.android.settings.LemuroidSettingsSwitch
+import com.swordfish.lemuroid.app.utils.android.settings.booleanPreferenceState
 import kotlin.reflect.KFunction1
 
 @Composable
@@ -184,5 +191,49 @@ fun GameMenuHomeScreen(
                 },
             )
         }
+
+        ShortcutSwitch(
+            R.string.game_menu_shortcut_translate,
+            Icons.Default.Translate,
+            R.string.pref_key_translate_show_button,
+            true,
+        )
+        if (gameMenuRequest.fastForwardSupported) {
+            ShortcutSwitch(
+                R.string.game_menu_shortcut_fast_forward,
+                Icons.Default.FastForward,
+                R.string.pref_key_translate_show_fast_forward_button,
+                true,
+            )
+        }
+        if (gameMenuRequest.coreConfig.statesSupported) {
+            ShortcutSwitch(
+                R.string.game_menu_shortcut_save,
+                Icons.Default.Save,
+                R.string.pref_key_shortcut_save_button,
+                false,
+            )
+            ShortcutSwitch(
+                R.string.game_menu_shortcut_load,
+                Icons.Default.Restore,
+                R.string.pref_key_shortcut_load_button,
+                false,
+            )
+        }
     }
+}
+
+/** Shows or hides one of the shortcut buttons on the game screen. */
+@Composable
+private fun ShortcutSwitch(
+    @StringRes title: Int,
+    icon: ImageVector,
+    @StringRes key: Int,
+    default: Boolean,
+) {
+    LemuroidSettingsSwitch(
+        title = { Text(text = stringResource(id = title)) },
+        icon = { Icon(imageVector = icon, contentDescription = stringResource(id = title)) },
+        state = booleanPreferenceState(key, default),
+    )
 }

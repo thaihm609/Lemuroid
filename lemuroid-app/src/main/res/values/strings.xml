@@ -274,4 +274,56 @@
     <string name="tilt_configuration_buttons_l1_r1">L1 - R1</string>
     <string name="tilt_configuration_buttons_l2_r2">L2 - R2</string>
 
+    <!-- In-game translation -->
+    <string name="settings_category_translate">Translation</string>
+    <string name="settings_title_translate_show_button">Translate button in game</string>
+    <string name="settings_description_translate_show_button">Show a button on the game screen to translate the text on screen (phones and tablets).</string>
+    <string name="settings_title_translate_show_fast_forward_button">Fast-forward button in game</string>
+    <string name="settings_description_translate_show_fast_forward_button">Show a button on the game screen to speed the game up (phones and tablets).</string>
+    <string name="settings_title_translate_provider">Translation service</string>
+    <string name="settings_title_translate_api_key">API key</string>
+    <string name="settings_description_translate_api_key">Your own Google Cloud Translation or DeepL key. It is stored only on this device.</string>
+    <string name="settings_title_translate_target">Translate to</string>
+    <string name="settings_title_translate_source">Game text language</string>
+    <string name="settings_description_translate_note">The text is read on your device. Only the recognized text (not the picture) is sent to the translation service.</string>
+    <string name="translate_source_latin">Latin (English, French, Vietnamese…)</string>
+    <string name="translate_button_description">Translate screen</string>
+    <string name="fast_forward_button_description">Fast-forward</string>
+    <string name="translate_title">Translation</string>
+    <string name="translate_reading_text">Reading text…</string>
+    <string name="translate_translating">Translating…</string>
+    <string name="translate_close">Close</string>
+    <string name="translate_error_missing_key">No API key set. Open Settings → Translation to enter one.</string>
+    <string name="translate_error_no_image">Could not capture the screen.</string>
+    <string name="translate_error_no_text">No text found on the screen.</string>
+    <string name="translate_error_bad_response">The translation service returned invalid data.</string>
+    <string name="translate_error_generic">Translation failed: %1$s</string>
+    <string name="game_menu_translate">Translate screen</string>
+    <string name="game_menu_translate_summary">Show a live translation of the on-screen text.</string>
+    <string name="settings_title_translate_tv_enabled">Translate screen</string>
+
+    <string name="game_menu_shortcut_translate">Translate button</string>
+    <string name="game_menu_shortcut_fast_forward">Fast-forward button</string>
+    <string name="game_menu_shortcut_save">Quick save button</string>
+    <string name="game_menu_shortcut_load">Quick load button</string>
+    <string name="game_shortcut_save_description">Quick save</string>
+    <string name="game_shortcut_load_description">Quick load</string>
+    <string name="settings_title_translate_gemini_model">Gemini model</string>
+    <string name="settings_description_translate_gemini_model">Used when the service is Google Gemini. Get a free key at aistudio.google.com.</string>
+    <string name="settings_title_translate_ai_vision">AI reads the text from the screenshot</string>
+    <string name="settings_description_translate_ai_vision">Gemini reads the picture and translates with context, so it sounds more natural and handles stylised fonts. Each translation sends one screenshot to Google.</string>
+    <string name="translate_ai_reading">AI is reading and translating…</string>
+    <string name="translate_edit">Edit this line</string>
+    <string name="translate_edit_original">Original text in the game</string>
+    <string name="translate_edit_translation">Translation</string>
+    <string name="translate_edit_hint">Fix the original text if it was misread, then tap Translate again. Next time the same misreading appears it is fixed automatically. If you edit the translation yourself, it is saved to the glossary.</string>
+    <string name="translate_edit_retranslate">Translate again</string>
+    <string name="translate_edit_save">Save</string>
+    <string name="translate_edit_cancel">Cancel</string>
+    <string name="translate_glossary_title">Translation glossary</string>
+    <string name="translate_glossary_empty">No words yet. Use the pencil on a translated line to add one.</string>
+    <string name="translate_glossary_fixes">Corrected misreadings</string>
+    <string name="translate_glossary_delete">Delete</string>
+    <string name="translate_downloading_model">Downloading the language pack (about 30 MB, only once)…</string>
+    <string name="translate_error_offline_model">Offline translation needs a language pack, downloaded once. Connect to the internet and try again, or pick an online service. (%1$s)</string>
 </resources>
