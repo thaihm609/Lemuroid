@@ -324,4 +324,6 @@
     <string name="translate_glossary_empty">No words yet. Use the pencil on a translated line to add one.</string>
     <string name="translate_glossary_fixes">Corrected misreadings</string>
     <string name="translate_glossary_delete">Delete</string>
+    <string name="translate_downloading_model">Downloading the language pack (about 30 MB, only once)…</string>
+    <string name="translate_error_offline_model">Offline translation needs a language pack, downloaded once. Connect to the internet and try again, or pick an online service. (%1$s)</string>
 </resources>

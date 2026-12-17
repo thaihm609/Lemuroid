@@ -48,12 +48,14 @@
         <item>google</item>
         <item>deepl</item>
         <item>gemini</item>
+        <item>offline</item>
     </string-array>
 
     <string-array translatable="false" name="pref_key_translate_provider_display_names">
         <item>Google Cloud Translation</item>
         <item>DeepL</item>
         <item>AI: Google Gemini</item>
+        <item>Offline (on device)</item>
     </string-array>
 
     <string-array translatable="false" name="pref_key_translate_target_values">

@@ -8,6 +8,7 @@ enum class TranslationProvider(val id: String) {
     GOOGLE("google"),
     DEEPL("deepl"),
     GEMINI("gemini"),
+    OFFLINE("offline"),
     ;
 
     companion object {

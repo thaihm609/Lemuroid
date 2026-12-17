@@ -73,8 +73,20 @@ class ScreenTranslator(
             apiKey,
             preferences.geminiModel,
             glossary.entries(),
+            offline = offlineTranslation(preferences.script, preferences.target),
         ).first()
     }
+
+    private fun offlineTranslation(
+        script: OcrScript,
+        target: TranslationTarget,
+    ): suspend (List<String>) -> List<String> =
+        { texts ->
+            OfflineTranslator.translate(appContext, texts, script, target) {
+                // Always shown: on TV this is the only sign that the language pack is downloading.
+                mutableState.value = TranslationUiState.Working(R.string.translate_downloading_model)
+            }
+        }
 
     /** The player corrected a line: [original] may have been misread, [translated] may be reworded. */
     fun correct(
@@ -134,8 +146,10 @@ class ScreenTranslator(
     ) {
         try {
             val apiKey = preferences.apiKey
-            if (apiKey.isBlank()) throw TranslationException(TranslationException.Kind.MISSING_KEY)
             val provider = preferences.provider
+            if (apiKey.isBlank() && provider != TranslationProvider.OFFLINE) {
+                throw TranslationException(TranslationException.Kind.MISSING_KEY)
+            }
             val target = preferences.target
 
             if (showProgress) mutableState.value = TranslationUiState.Working(R.string.translate_reading_text)
@@ -173,6 +187,7 @@ class ScreenTranslator(
                         apiKey,
                         preferences.geminiModel,
                         glossary.entries(),
+                        offline = offlineTranslation(preferences.script, target),
                     )
                 synchronized(cache) {
                     missing.zip(results).forEach { (text, translated) -> cache[cacheKey(text)] = translated }
@@ -212,6 +227,8 @@ class ScreenTranslator(
                 TranslationException.Kind.NO_IMAGE -> appContext.getString(R.string.translate_error_no_image)
                 TranslationException.Kind.NO_TEXT -> appContext.getString(R.string.translate_error_no_text)
                 TranslationException.Kind.BAD_RESPONSE -> appContext.getString(R.string.translate_error_bad_response)
+                TranslationException.Kind.OFFLINE_MODEL ->
+                    appContext.getString(R.string.translate_error_offline_model, error.message.orEmpty())
                 TranslationException.Kind.SERVER ->
                     appContext.getString(R.string.translate_error_generic, error.message.orEmpty())
             }

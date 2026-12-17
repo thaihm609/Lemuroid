@@ -14,7 +14,7 @@ class TranslationException(
     val kind: Kind,
     detail: String? = null,
 ) : Exception(detail) {
-    enum class Kind { MISSING_KEY, NO_IMAGE, NO_TEXT, BAD_RESPONSE, SERVER }
+    enum class Kind { MISSING_KEY, NO_IMAGE, NO_TEXT, BAD_RESPONSE, SERVER, OFFLINE_MODEL }
 }
 
 /** Online translation through Google Cloud Translation (v2) or DeepL. */
@@ -36,7 +36,11 @@ object TextTranslator {
         apiKey: String,
         geminiModel: String = GeminiTranslator.DEFAULT_MODEL,
         glossary: List<GlossaryEntry> = emptyList(),
+        offline: (suspend (List<String>) -> List<String>)? = null,
     ): List<String> {
+        if (provider == TranslationProvider.OFFLINE) {
+            return offline?.invoke(texts) ?: throw TranslationException(TranslationException.Kind.BAD_RESPONSE)
+        }
         if (apiKey.isBlank()) throw TranslationException(TranslationException.Kind.MISSING_KEY)
         if (texts.isEmpty()) return emptyList()
         if (provider == TranslationProvider.GEMINI) {
@@ -46,7 +50,7 @@ object TextTranslator {
             when (provider) {
                 TranslationProvider.GOOGLE -> google(texts, target, apiKey)
                 TranslationProvider.DEEPL -> deepL(texts, target, apiKey)
-                TranslationProvider.GEMINI -> emptyList()
+                TranslationProvider.GEMINI, TranslationProvider.OFFLINE -> emptyList()
             }
         }
     }

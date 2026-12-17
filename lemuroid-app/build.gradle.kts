@@ -178,6 +178,7 @@ dependencies {
     implementation(deps.libs.mlkit.textJapanese)
     implementation(deps.libs.mlkit.textChinese)
     implementation(deps.libs.mlkit.textKorean)
+    implementation(deps.libs.mlkit.translate)
     implementation(deps.libs.okio)
     implementation(deps.libs.retrofit)
     implementation(deps.libs.flowPreferences)
