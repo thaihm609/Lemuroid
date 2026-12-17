@@ -195,6 +195,8 @@ class GameViewModelInput(
         return false
     }
 
+    fun isShortcutKey(keyCode: Int): Boolean = keyCode in shortcutKeyCodes
+
     fun sendMotionEvent(event: MotionEvent): Boolean {
         scope.launch {
             motionEventsFlow.emit(event)

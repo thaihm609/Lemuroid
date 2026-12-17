@@ -375,6 +375,13 @@ class BaseGameScreenViewModel(
         }
     }
 
+    /** The player went back to the game (button, touch): hide a translation that was shown once. */
+    fun dismissTranslationOnPlay() {
+        if (autoTranslateJob != null) return
+        val state = translator.state.value
+        if (state is TranslationUiState.Result || state is TranslationUiState.Failed) translator.dismiss()
+    }
+
     fun dismissTranslation() {
         translator.dismiss()
     }
@@ -458,7 +465,11 @@ class BaseGameScreenViewModel(
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        return inputs.sendKeyEvent(keyCode, event)
+        val handled = inputs.sendKeyEvent(keyCode, event)
+        if (handled && event.action == KeyEvent.ACTION_DOWN && !inputs.isShortcutKey(keyCode)) {
+            dismissTranslationOnPlay()
+        }
+        return handled
     }
 
     fun sendMotionEvent(event: MotionEvent): Boolean {
