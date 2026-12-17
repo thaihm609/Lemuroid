@@ -53,8 +53,7 @@ fun TranslationSettings() {
             state = booleanPreferenceState(R.string.pref_key_translate_show_fast_forward_button, true),
             title = { Text(text = stringResource(id = R.string.settings_title_translate_show_fast_forward_button)) },
             subtitle = {
-                GlossaryEditor()
-        Text(text = stringResource(id = R.string.settings_description_translate_show_fast_forward_button))
+                Text(text = stringResource(id = R.string.settings_description_translate_show_fast_forward_button))
             },
         )
         LemuroidSettingsList(
@@ -99,6 +98,7 @@ fun TranslationSettings() {
             title = { Text(text = stringResource(id = R.string.settings_title_translate_source)) },
             items = stringListResource(R.array.pref_key_translate_source_display_names),
         )
+        GlossaryEditor()
         Text(
             text = stringResource(id = R.string.settings_description_translate_note),
             style = MaterialTheme.typography.bodySmall,

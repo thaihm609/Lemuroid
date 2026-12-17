@@ -165,7 +165,15 @@ class ScreenTranslator(
             val missing =
                 paragraphs.filter { glossary.exact(it) == null && synchronized(cache) { cache[cacheKey(it)] } == null }
             if (missing.isNotEmpty()) {
-                val results = TextTranslator.translate(missing, provider, target, apiKey, preferences.geminiModel, glossary.entries())
+                val results =
+                    TextTranslator.translate(
+                        missing,
+                        provider,
+                        target,
+                        apiKey,
+                        preferences.geminiModel,
+                        glossary.entries(),
+                    )
                 synchronized(cache) {
                     missing.zip(results).forEach { (text, translated) -> cache[cacheKey(text)] = translated }
                 }
