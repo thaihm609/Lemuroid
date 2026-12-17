@@ -342,6 +342,7 @@ class GameViewModelInput(
                                 GameShortcutType.QUICK_LOAD -> sideEffects.loadQuickSave()
                                 GameShortcutType.QUICK_SAVE -> sideEffects.saveQuickSave()
                                 GameShortcutType.TOGGLE_FAST_FORWARD -> sideEffects.toggleFastForward()
+                                GameShortcutType.TOGGLE_TRANSLATE -> sideEffects.toggleTranslate()
                             }
                             return@safeCollect
                         }

@@ -315,6 +315,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                     is GameViewModelSideEffects.UiEffect.SaveQuickSave -> performSaveQuickSave()
                     is GameViewModelSideEffects.UiEffect.LoadQuickSave -> performLoadQuickSave()
                     is GameViewModelSideEffects.UiEffect.ToggleFastForward -> performToggleFastForward()
+                    is GameViewModelSideEffects.UiEffect.ToggleTranslate -> baseGameScreenViewModel.translateShortcut()
                 }
             }
     }

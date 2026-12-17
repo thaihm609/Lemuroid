@@ -19,7 +19,7 @@ class LemuroidInputDeviceKeyboard(private val device: InputDevice) : LemuroidInp
         return !appContext.packageManager.hasSystemFeature("android.hardware.touchscreen")
     }
 
-    override fun getSupportedShortcuts(): List<GameShortcutType> = emptyList()
+    override fun getSupportedShortcuts(): List<GameShortcutType> = GameShortcutType.values().toList()
 
     override fun isSupported(): Boolean {
         return sequenceOf(

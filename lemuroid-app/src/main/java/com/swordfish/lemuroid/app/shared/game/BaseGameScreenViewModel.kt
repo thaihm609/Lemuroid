@@ -355,6 +355,26 @@ class BaseGameScreenViewModel(
         translator.translateOnce(view)
     }
 
+    private var autoPausedByKey = false
+
+    /**
+     * Keyboard / pad shortcut. With the TV live translation on it pauses and resumes it; otherwise it
+     * translates the screen once, or closes the translation when it is shown.
+     */
+    fun translateShortcut() {
+        when {
+            autoTranslateJob != null -> {
+                autoPausedByKey = true
+                setAutoTranslate(false)
+            }
+            autoPausedByKey -> {
+                autoPausedByKey = false
+                setAutoTranslate(true)
+            }
+            else -> toggleTranslation()
+        }
+    }
+
     fun dismissTranslation() {
         translator.dismiss()
     }
