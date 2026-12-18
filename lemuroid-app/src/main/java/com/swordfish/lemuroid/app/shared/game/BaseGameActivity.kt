@@ -427,8 +427,12 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     private val releaseScreenOn =
         Runnable { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
 
+    // Android TV / boxes: the screen stays on for as long as the game is open, as before.
+    private val isTelevision by lazy { packageManager.hasSystemFeature("android.software.leanback") }
+
     private fun keepScreenOnForNow() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (isTelevision) return
         idleHandler.removeCallbacks(releaseScreenOn)
         idleHandler.postDelayed(releaseScreenOn, IDLE_SCREEN_ON_MS)
     }
