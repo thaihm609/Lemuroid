@@ -244,4 +244,7 @@
     <string name="translate_glossary_delete">Xoá</string>
     <string name="translate_downloading_model">Đang tải gói ngôn ngữ (khoảng 30 MB, chỉ một lần)…</string>
     <string name="translate_error_offline_model">Dịch offline cần một gói ngôn ngữ, tải một lần. Hãy kết nối mạng rồi thử lại, hoặc chọn dịch vụ online. (%1$s)</string>
+    <string name="game_menu_state_delete_title">Xoá save state này?</string>
+    <string name="game_menu_state_delete_message">Sẽ xoá khỏi máy này. Nếu bật đồng bộ đám mây thì xoá cả trên đám mây, nếu không có thể nó quay lại.</string>
+    <string name="game_menu_state_delete">Xoá</string>
 </resources>

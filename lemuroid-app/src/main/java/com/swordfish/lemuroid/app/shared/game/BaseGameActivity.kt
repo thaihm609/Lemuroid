@@ -8,8 +8,11 @@ import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -417,7 +420,56 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         super.onStop()
     }
 
+    // The screen stays on while the player is active. Without any touch, key or stick movement for
+    // IDLE_SCREEN_ON_MS the keep-awake flag is dropped, so the normal screen timeout turns the screen
+    // off (and the game pauses) instead of draining the battery all night.
+    private val idleHandler = Handler(Looper.getMainLooper())
+    private val releaseScreenOn =
+        Runnable { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+
+    private fun keepScreenOnForNow() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        idleHandler.removeCallbacks(releaseScreenOn)
+        idleHandler.postDelayed(releaseScreenOn, IDLE_SCREEN_ON_MS)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        keepScreenOnForNow()
+    }
+
+    override fun onPause() {
+        idleHandler.removeCallbacks(releaseScreenOn)
+        super.onPause()
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        keepScreenOnForNow()
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        keepScreenOnForNow()
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        // Sticks send tiny events even when released: only a real push counts as activity.
+        if (ev.source and android.view.InputDevice.SOURCE_JOYSTICK == 0 || isStickPushed(ev)) {
+            keepScreenOnForNow()
+        }
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
+    private fun isStickPushed(ev: MotionEvent): Boolean {
+        return listOf(
+            MotionEvent.AXIS_X, MotionEvent.AXIS_Y, MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ,
+            MotionEvent.AXIS_HAT_X, MotionEvent.AXIS_HAT_Y,
+        ).any { kotlin.math.abs(ev.getAxisValue(it)) > 0.5f }
+    }
+
     override fun onDestroy() {
+        idleHandler.removeCallbacks(releaseScreenOn)
         if (!resumeOnlyInstance && !isChangingConfigurations) {
             unregisterQuitReceiver()
             RunningGameRegistry.clear(applicationContext)
@@ -485,6 +537,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     }
 
     companion object {
+        private const val IDLE_SCREEN_ON_MS = 5 * 60 * 1000L
+
         const val DIALOG_REQUEST = 100
 
         private const val EXTRA_GAME = "GAME"

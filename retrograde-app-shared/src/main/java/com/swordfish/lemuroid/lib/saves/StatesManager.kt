@@ -59,6 +59,17 @@ class StatesManager(private val directoriesManager: DirectoriesManager) {
         setSaveState(getAutoSaveFileName(game), coreID.coreName, saveState)
     }
 
+    /** Deletes a slot's state and its metadata (the screenshot is removed by StatesPreviewManager). */
+    suspend fun deleteSlotSave(
+        game: Game,
+        coreID: CoreID,
+        index: Int,
+    ) = withContext(Dispatchers.IO) {
+        val fileName = getSlotSaveFileName(game, index)
+        getStateFile(fileName, coreID.coreName).delete()
+        getMetadataStateFile(fileName, coreID.coreName).delete()
+    }
+
     suspend fun getSavedSlotsInfo(
         game: Game,
         coreID: CoreID,

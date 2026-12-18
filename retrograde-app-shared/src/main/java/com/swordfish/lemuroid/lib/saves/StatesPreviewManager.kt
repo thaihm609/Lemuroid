@@ -25,6 +25,14 @@ class StatesPreviewManager(private val directoriesManager: DirectoriesManager) {
             ThumbnailUtils.extractThumbnail(bitmap, size, size)
         }
 
+    suspend fun deletePreviewForSlot(
+        game: Game,
+        coreID: CoreID,
+        index: Int,
+    ) = withContext(Dispatchers.IO) {
+        getPreviewFile(getSlotScreenshotName(game, index), coreID.coreName).delete()
+    }
+
     suspend fun setPreviewForSlot(
         game: Game,
         bitmap: Bitmap,
