@@ -1,6 +1,7 @@
 package com.swordfish.lemuroid.app.tv.shared
 
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Environment
 
@@ -18,7 +19,24 @@ object TVHelper {
         val isNotLegacyStorage =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !Environment.isExternalStorageLegacy()
 
-        return isStandardHardware || isNotLegacyStorage
+        // Some TVs (e.g. Onn / Google TV) ship without the system folder picker (DocumentsUI).
+        val hasFolderPicker =
+            packageManager.resolveActivity(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), 0) != null
+
+        return isStandardHardware || (isNotLegacyStorage && hasFolderPicker)
+    }
+
+    /** Legacy (plain file) storage needs "all files access" on Android 11+. */
+    fun hasLegacyStorageAccess(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return Environment.isExternalStorageManager()
+        }
+        val result =
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.READ_EXTERNAL_STORAGE,
+            )
+        return result == android.content.pm.PackageManager.PERMISSION_GRANTED
     }
 
     fun isTV(context: Context): Boolean {

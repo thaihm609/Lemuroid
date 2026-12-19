@@ -3,11 +3,14 @@ package com.swordfish.lemuroid.app.tv.main
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -87,6 +90,11 @@ class MainTVActivity : BaseTVActivity(), BusyActivity {
             return
         }
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            askAllFilesAccess()
+            return
+        }
+
         val requestPermission = ActivityResultContracts.RequestPermission()
         val requestPermissionLauncher =
             registerForActivityResult(requestPermission) { isGranted ->
@@ -97,9 +105,34 @@ class MainTVActivity : BaseTVActivity(), BusyActivity {
         requestPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
     }
 
-    private fun hasLegacyPermissions(): Boolean {
-        val result = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
-        return result == PackageManager.PERMISSION_GRANTED
+    private fun hasLegacyPermissions(): Boolean = TVHelper.hasLegacyStorageAccess(this)
+
+    // Android 11+: reading game files from other folders needs "all files access", which has its own
+    // settings screen. Some TVs hide that screen; then the same switch can be set with adb.
+    private fun askAllFilesAccess() {
+        AlertDialog.Builder(this)
+            .setMessage(getString(R.string.tv_all_files_access_message, packageName))
+            .setPositiveButton(R.string.tv_all_files_access_open) { _, _ -> openAllFilesAccessSettings() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun openAllFilesAccessSettings() {
+        val appIntent =
+            Intent(
+                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                Uri.parse("package:$packageName"),
+            )
+        try {
+            startActivity(appIntent)
+        } catch (e: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            } catch (e2: Exception) {
+                Toast.makeText(this, getString(R.string.tv_all_files_access_adb, packageName), Toast.LENGTH_LONG)
+                    .show()
+            }
+        }
     }
 
     @dagger.Module

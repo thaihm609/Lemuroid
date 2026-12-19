@@ -329,4 +329,7 @@
     <string name="game_menu_state_delete_title">Delete this save state?</string>
     <string name="game_menu_state_delete_message">It will be deleted from this device. If cloud sync is on, delete it in the cloud too or it may come back.</string>
     <string name="game_menu_state_delete">Delete</string>
+    <string name="tv_all_files_access_message">This TV has no system folder picker, so Lemuroid reads games straight from the storage. Android needs the "All files access" permission for that. Open the settings and allow it for %1$s. If the TV has no such screen, run this on a computer with adb: adb shell appops set --uid %1$s MANAGE_EXTERNAL_STORAGE allow</string>
+    <string name="tv_all_files_access_open">Open settings</string>
+    <string name="tv_all_files_access_adb">On this TV run via adb: adb shell appops set --uid %1$s MANAGE_EXTERNAL_STORAGE allow</string>
 </resources>

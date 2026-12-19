@@ -247,4 +247,7 @@
     <string name="game_menu_state_delete_title">Xoá save state này?</string>
     <string name="game_menu_state_delete_message">Sẽ xoá khỏi máy này. Nếu bật đồng bộ đám mây thì xoá cả trên đám mây, nếu không có thể nó quay lại.</string>
     <string name="game_menu_state_delete">Xoá</string>
+    <string name="tv_all_files_access_message">Tivi này không có bộ chọn thư mục của hệ thống, nên Lemuroid đọc game trực tiếp từ bộ nhớ. Android yêu cầu quyền "Truy cập mọi tệp" cho việc này. Mở cài đặt và cho phép cho %1$s. Nếu tivi không có màn hình đó, chạy trên máy tính với adb: adb shell appops set --uid %1$s MANAGE_EXTERNAL_STORAGE allow</string>
+    <string name="tv_all_files_access_open">Mở cài đặt</string>
+    <string name="tv_all_files_access_adb">Trên tivi này hãy chạy qua adb: adb shell appops set --uid %1$s MANAGE_EXTERNAL_STORAGE allow</string>
 </resources>
