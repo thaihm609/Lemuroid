@@ -20,8 +20,11 @@ object TVHelper {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !Environment.isExternalStorageLegacy()
 
         // Some TVs (e.g. Onn / Google TV) ship without the system folder picker (DocumentsUI).
+        // A file manager installed later can answer the same request but not really work as a picker,
+        // so only the system's own DocumentsUI counts.
         val hasFolderPicker =
-            packageManager.resolveActivity(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), 0) != null
+            packageManager.queryIntentActivities(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), 0)
+                .any { it.activityInfo?.packageName?.contains("documentsui") == true }
 
         return isStandardHardware || (isNotLegacyStorage && hasFolderPicker)
     }
