@@ -168,6 +168,9 @@ class GameViewModelRetroGameView(
                 .apply {
                     isFocusable = false
                     isFocusableInTouchMode = false
+                    // The view may ask the screen to stay on forever; the activity decides instead
+                    // (it releases the keep-awake flag after a few idle minutes on phones).
+                    keepScreenOn = false
                 }
 
         if (!system.hasTouchScreen) {
